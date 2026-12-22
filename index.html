@@ -575,6 +575,9 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           this.leftPanel = null;
           this.rightPanel = null;
           this.summonPanel = null;
+          this.summonPillMesh = null;
+          this.summonPillLockedTex = null;
+          this.summonPillUnlockedTex = null;
           this.orbiterPanel = null;
           this.summonBtn = null;
           this.passthroughBtn = null;
@@ -989,27 +992,112 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           this.rightPanel.updateLayouts();
         }
 
+        createPillTexture(isUnlocked) {
+          const canvas = document.createElement('canvas');
+          canvas.width = 1024;
+          canvas.height = 256;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          const pad = 26;
+          const w = canvas.width - pad * 2;
+          const h = canvas.height - pad * 2;
+          const r = h / 2;
+
+          const drawRoundedPill = () => {
+            ctx.beginPath();
+            ctx.moveTo(pad + r, pad);
+            ctx.lineTo(pad + w - r, pad);
+            ctx.arcTo(pad + w, pad, pad + w, pad + r, r);
+            ctx.arcTo(pad + w, pad + h, pad + w - r, pad + h, r);
+            ctx.lineTo(pad + r, pad + h);
+            ctx.arcTo(pad, pad + h, pad, pad + h - r, r);
+            ctx.arcTo(pad, pad, pad + r, pad, r);
+            ctx.closePath();
+          };
+
+          // Outer glow + rich gradient fill matching the bottom HUD Summon Card pill
+          ctx.save();
+          if (isUnlocked) {
+            ctx.shadowColor = 'rgba(223, 0, 255, 0.85)';
+            ctx.shadowBlur = 24;
+            const grad = ctx.createLinearGradient(pad, pad, pad + w, pad + h);
+            grad.addColorStop(0, '#df00ff');
+            grad.addColorStop(0.55, '#9d00e8');
+            grad.addColorStop(1, '#6b00cc');
+            drawRoundedPill();
+            ctx.fillStyle = grad;
+            ctx.fill();
+          } else {
+            ctx.shadowColor = 'rgba(0, 240, 255, 0.25)';
+            ctx.shadowBlur = 14;
+            const grad = ctx.createLinearGradient(pad, pad, pad + w, pad + h);
+            grad.addColorStop(0, '#262e47');
+            grad.addColorStop(1, '#151b2d');
+            drawRoundedPill();
+            ctx.fillStyle = grad;
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // Crisp pill border
+          drawRoundedPill();
+          ctx.lineWidth = isUnlocked ? 7 : 5;
+          ctx.strokeStyle = isUnlocked ? '#f0abfc' : '#64748b';
+          ctx.stroke();
+
+          // Subtle top glass highlight inside pill
+          ctx.save();
+          drawRoundedPill();
+          ctx.clip();
+          const sheen = ctx.createLinearGradient(0, pad, 0, pad + h * 0.5);
+          sheen.addColorStop(0, isUnlocked ? 'rgba(255,255,255,0.26)' : 'rgba(255,255,255,0.10)');
+          sheen.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = sheen;
+          ctx.fillRect(pad, pad, w, h * 0.5);
+          ctx.restore();
+
+          const tex = new THREE.CanvasTexture(canvas);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.needsUpdate = true;
+          return tex;
+        }
+
         createSummonPanel() {
-          // Wider single-line button panel so "Summon Tarot Card" never wraps awkwardly
+          // 3D Rounded Pill Button matching the bottom HUD "Summon Card" pill
           this.summonPanel = new xb.SpatialPanel({
-            width: 1.06,
-            height: 0.22,
+            width: 0.94,
+            height: 0.19,
             backgroundColor: '#00000000',
-            showEdge: true
+            showEdge: false
           });
-          this.summonPanel.position.set(0, 0.86, -1.32);
+          this.summonPanel.position.set(0, 0.87, -1.32);
           this.summonPanel.rotation.set(-Math.PI / 11, 0, 0);
           this.stageRoot.add(this.summonPanel);
+
+          // Rounded glowing 3D pill backing directly behind the interactive button
+          this.summonPillLockedTex = this.createPillTexture(false);
+          this.summonPillUnlockedTex = this.createPillTexture(true);
+          const pillMat = new THREE.MeshBasicMaterial({
+            map: this.summonPillLockedTex,
+            transparent: true,
+            depthWrite: false,
+            side: THREE.DoubleSide
+          });
+          const pillGeo = new THREE.PlaneGeometry(0.92, 0.21);
+          this.summonPillMesh = new THREE.Mesh(pillGeo, pillMat);
+          this.summonPillMesh.position.set(0, 0, -0.008);
+          this.summonPanel.add(this.summonPillMesh);
 
           const summonGrid = this.summonPanel.addGrid();
           const btnRow = summonGrid.addRow({ weight: 1.0 });
 
           this.summonBtn = btnRow.addTextButton({
-            text: 'Summon Tarot Card',
+            text: 'SUMMON TAROT CARD',
             font: CINZEL_TTF,
-            fontColor: '#b8c4db',
-            backgroundColor: '#181e2e',
-            fontSize: 0.22
+            fontColor: '#dbe6f8',
+            backgroundColor: '#00000000',
+            fontSize: 0.145
           });
 
           this.summonBtn.onTriggered = () => {
@@ -1246,11 +1334,15 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
             this.hasToggledProfile = true;
             this.audioCues.unlock();
 
+            if (this.summonPillMesh && this.summonPillUnlockedTex) {
+              this.summonPillMesh.material.map = this.summonPillUnlockedTex;
+              this.summonPillMesh.material.needsUpdate = true;
+            }
             if (this.summonBtn) {
-              this.summonBtn.backgroundColor = '#250042';
-              this.summonBtn.fontColor = '#e85cff';
-              if (typeof this.summonBtn.setBackgroundColor === 'function') this.summonBtn.setBackgroundColor('#250042');
-              if (typeof this.summonBtn.setFontColor === 'function') this.summonBtn.setFontColor('#e85cff');
+              this.summonBtn.backgroundColor = '#00000000';
+              this.summonBtn.fontColor = '#ffffff';
+              if (typeof this.summonBtn.setBackgroundColor === 'function') this.summonBtn.setBackgroundColor('#00000000');
+              if (typeof this.summonBtn.setFontColor === 'function') this.summonBtn.setFontColor('#ffffff');
             }
             if (this.summonPanel) this.summonPanel.updateLayouts();
             this.syncCompanionHud();
@@ -1429,6 +1521,14 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
         }
 
         update() {
+          // Subtle breathing scale on the unlocked 3D Summon Pill so it feels alive & invite-to-tap
+          if (this.summonPillMesh && this.hasToggledProfile && !this.reducedMotion) {
+            const pulse = 1.0 + Math.sin(performance.now() * 0.003) * 0.022;
+            this.summonPillMesh.scale.set(pulse, pulse, 1);
+          } else if (this.summonPillMesh) {
+            this.summonPillMesh.scale.set(1, 1, 1);
+          }
+
           if (this.currentCardViewer) {
             if (this.animationState && this.animationState.active) {
               const elapsed = (performance.now() - this.animationState.startTime) / 1000;
