@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Digital Seer — An UrbanMasque WebXR Astrology &amp; Tarot Experience built with Three.js and XR Blocks." />
     <meta name="referrer" content="no-referrer" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link type="text/css" rel="stylesheet" href="https://xrblocks.github.io/css/xr.css" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -30,15 +33,17 @@
       }
     </script>
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
       body {
-        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
         background-color: #000000;
         color: #f8fafc;
         overflow: hidden;
       }
+      .font-mystical {
+        font-family: 'Cinzel', Georgia, serif;
+      }
       .glow-text {
-        text-shadow: 0 0 12px rgba(0, 240, 255, 0.7), 0 0 24px rgba(255, 0, 127, 0.45);
+        text-shadow: 0 0 14px rgba(0, 240, 255, 0.72), 0 0 28px rgba(255, 0, 127, 0.45);
       }
       .neon-border {
         box-shadow: 0 0 18px rgba(0, 240, 255, 0.35), inset 0 0 16px rgba(255, 0, 127, 0.2);
@@ -56,7 +61,6 @@
         outline: 2px solid #00f0ff;
         outline-offset: 3px;
       }
-      /* Accessible 2D Desktop/Companion Controls Overlay (W3C XAUR / Fallback) */
       #companion-hud {
         position: fixed;
         bottom: 14px;
@@ -68,20 +72,21 @@
         gap: 8px;
         flex-wrap: wrap;
         justify-content: center;
-        padding: 8px 12px;
+        padding: 8px 14px;
         border-radius: 9999px;
         background: rgba(11, 15, 26, 0.86);
         backdrop-filter: blur(12px);
         border: 1px solid rgba(0, 240, 255, 0.45);
         box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
-        max-width: 94vw;
+        max-width: 95vw;
       }
       .hud-btn {
+        font-family: 'Space Grotesk', system-ui, sans-serif;
         padding: 6px 12px;
         border-radius: 9999px;
         font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.04em;
+        font-weight: 600;
+        letter-spacing: 0.05em;
         border: 1px solid rgba(0, 240, 255, 0.45);
         background: rgba(20, 26, 46, 0.9);
         color: #e2f8ff;
@@ -100,9 +105,11 @@
         border-color: #00f0ff;
       }
       .hud-btn-primary {
+        font-family: 'Cinzel', Georgia, serif;
         background: linear-gradient(135deg, #df00ff 0%, #6b00cc 100%);
         border-color: #f0abfc;
         color: #ffffff;
+        letter-spacing: 0.08em;
       }
       .hud-btn-primary:disabled {
         background: #1e2433;
@@ -110,19 +117,65 @@
         color: #94a3b8;
         cursor: not-allowed;
       }
+      /* Desktop 2-Way Synced Cosmic Profile Drawer */
+      #profile-drawer {
+        position: fixed;
+        bottom: 72px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 41;
+        display: none;
+        width: min(560px, 94vw);
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: rgba(10, 13, 25, 0.92);
+        backdrop-filter: blur(14px);
+        border: 1px solid rgba(0, 240, 255, 0.5);
+        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.75), 0 0 18px rgba(223, 0, 255, 0.22);
+      }
+      .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 10px;
+      }
+      .profile-field label {
+        display: block;
+        font-family: 'Cinzel', Georgia, serif;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #67e8f9;
+        margin-bottom: 4px;
+      }
+      .profile-field select {
+        width: 100%;
+        background: rgba(23, 16, 46, 0.95);
+        color: #ffffff;
+        border: 1px solid rgba(255, 0, 127, 0.55);
+        border-radius: 10px;
+        padding: 6px 8px;
+        font-size: 13px;
+        font-family: 'Space Grotesk', system-ui, sans-serif;
+        cursor: pointer;
+      }
+      .profile-field select:focus-visible {
+        outline: 2px solid #00f0ff;
+        outline-offset: 2px;
+      }
       #sr-live-reading {
         position: fixed;
         top: 12px;
         right: 12px;
         z-index: 40;
-        max-width: 320px;
+        max-width: 340px;
         display: none;
-        padding: 10px 14px;
+        padding: 12px 14px;
         border-radius: 14px;
-        background: rgba(11, 15, 26, 0.88);
+        background: rgba(11, 15, 26, 0.9);
         border: 1px solid rgba(255, 215, 0, 0.55);
-        font-size: 12px;
-        line-height: 1.45;
+        font-size: 13px;
+        line-height: 1.5;
         color: #f8fafc;
         backdrop-filter: blur(10px);
       }
@@ -139,38 +192,68 @@
       </video>
       <div id="video-overlay" class="absolute inset-0 bg-black/75 opacity-100 transition-opacity duration-1000" aria-hidden="true"></div>
 
-      <!-- Gesture-gated background audio (starts at 0:53 with smooth fade-in on first user interaction) -->
       <audio id="intro-audio" loop preload="metadata">
         <source src="https://raw.githubusercontent.com/WarrenRe/Model/master/Digital%20Seer.mp3" type="audio/mpeg" />
       </audio>
 
       <div id="menu-step" class="relative z-10 flex flex-col items-center justify-center text-center p-6 max-w-lg transition-all duration-1000 transform">
         <div class="bg-black/70 backdrop-blur-xl p-8 rounded-3xl neon-border text-center flex flex-col items-center">
-          <p class="text-xs font-bold tracking-widest text-cyan-300 uppercase mb-2">An UrbanMasque Experience</p>
-          <h1 class="text-4xl font-black text-white glow-text uppercase mb-3 tracking-normal">Gaze into the Void</h1>
+          <p class="font-mystical text-xs font-semibold tracking-[0.25em] text-cyan-300 uppercase mb-2">An UrbanMasque Experience</p>
+          <h1 class="font-mystical text-4xl font-bold text-white glow-text uppercase mb-3 tracking-wider">Gaze into the Void</h1>
           <p class="text-slate-200 text-sm mb-6 leading-relaxed max-w-sm">
-            Select your cosmic profile, then summon a 3D Tarot card in WebXR, XREAL Aura optical AR, or desktop view.
+            Align your cosmic profile, then summon a 3D Tarot card in WebXR, XREAL Aura optical AR, or desktop view.
           </p>
-          <button id="enter-experience-btn" type="button" class="px-10 py-4 rounded-full text-white font-black tracking-widest uppercase neon-button text-sm cursor-pointer">
+          <button id="enter-experience-btn" type="button" class="font-mystical px-10 py-4 rounded-full text-white font-bold tracking-[0.18em] uppercase neon-button text-sm cursor-pointer">
             Enter Experience
           </button>
-          <p class="text-slate-400 text-xs mt-4">Audio &amp; XR start only after you click. Zero tracking. Desktop keyboard shortcuts supported.</p>
+          <p class="text-slate-400 text-xs mt-4">Audio &amp; XR start only after you click. Zero tracking. Desktop &amp; headset supported.</p>
         </div>
       </div>
     </main>
 
-    <!-- Accessible Live Reading Caption Box (for noisy rooms, desktop & screen readers) -->
+    <!-- Accessible Live Reading Caption Box -->
     <aside id="sr-live-reading" role="status" aria-live="polite" aria-atomic="true">
       <div class="flex items-center justify-between gap-2 mb-1">
-        <strong id="sr-card-title" class="text-amber-300 text-xs uppercase tracking-wider">Gaze into the Cosmos</strong>
+        <strong id="sr-card-title" class="font-mystical text-amber-300 text-xs uppercase tracking-widest">Gaze into the Cosmos</strong>
         <button id="sr-close-btn" type="button" class="text-slate-400 hover:text-white text-xs px-1" aria-label="Hide caption box">✕</button>
       </div>
       <p id="sr-card-body" class="text-slate-100 text-xs"></p>
     </aside>
 
-    <!-- Accessible Desktop & Quick-Control Companion Bar (W3C XAUR + Ergonomic Recenter) -->
+    <!-- 2-Way Synced Desktop Cosmic Profile Drawer -->
+    <section id="profile-drawer" aria-label="Cosmic Profile Selector">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-mystical text-xs font-bold tracking-[0.2em] text-cyan-300 uppercase">Cosmic Profile</h2>
+        <button id="profile-close-btn" type="button" class="text-slate-400 hover:text-white text-xs px-2" aria-label="Close profile drawer">✕</button>
+      </div>
+      <div class="profile-grid">
+        <div class="profile-field">
+          <label for="sel-identity">Identity</label>
+          <select id="sel-identity"></select>
+        </div>
+        <div class="profile-field">
+          <label for="sel-month">Birth Month</label>
+          <select id="sel-month"></select>
+        </div>
+        <div class="profile-field">
+          <label for="sel-day">Birth Day</label>
+          <select id="sel-day"></select>
+        </div>
+        <div class="profile-field">
+          <label for="sel-year">Birth Year</label>
+          <select id="sel-year"></select>
+        </div>
+        <div class="profile-field">
+          <label for="sel-sign">Zodiac Sign</label>
+          <select id="sel-sign"></select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Accessible Desktop & Quick-Control Companion Bar -->
     <nav id="companion-hud" aria-label="Digital Seer Comfort and Accessibility Controls">
-      <button id="hud-summon-btn" type="button" class="hud-btn hud-btn-primary" disabled title="Select a profile option first (Space)">Summon Card</button>
+      <button id="hud-profile-btn" type="button" class="hud-btn" aria-pressed="false" title="Open Cosmic Profile selector (F)">Profile</button>
+      <button id="hud-summon-btn" type="button" class="hud-btn hud-btn-primary" title="Summon Tarot Card (Space)">Summon Card</button>
       <button id="hud-recenter-btn" type="button" class="hud-btn" title="Recenter spatial panels comfortably in front of you (R)">Recenter</button>
       <button id="hud-passthrough-btn" type="button" class="hud-btn" aria-pressed="false" title="Toggle AR Passthrough vs 360 Ruins (P)">Passthrough: OFF</button>
       <button id="hud-optical-btn" type="button" class="hud-btn" aria-pressed="false" title="High-contrast luminous style for XREAL Aura optical AR lenses (O)">Optical AR: OFF</button>
@@ -192,12 +275,15 @@
       const SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
 
       // Security-First: Zero hardcoded client API keys.
-      // Calls Warren's Cloudflare Worker TTS proxy (falls back cleanly to browser voice if offline/capped).
       const RUNTIME_CONFIG = window.DIGITAL_SEER_CONFIG || {};
       const TTS_PROXY_URL = RUNTIME_CONFIG.ttsProxyUrl || 'https://digital-seer-tts-proxy.warrencreid.workers.dev';
       const GEMINI_PROXY_URL = RUNTIME_CONFIG.geminiProxyUrl || '';
       const ELEVEN_LABS_VOICE_ID = RUNTIME_CONFIG.voiceId || 'Pyh1XXLiZS0Dfustg9ps';
-      const GOOGLE_SANS_FONT = 'https://cdn.jsdelivr.net/gh/alorandi/google-sans-ttf@master/GoogleSans-Regular.ttf';
+
+      // Canvas 2D CSS font families (used by xb.TextView / addText) & verified Google Fonts TTFs (used by Troika SDF)
+      const MYSTICAL_CSS_FONT = '"Cinzel", Georgia, serif';
+      const MODERN_CSS_FONT = '"Space Grotesk", system-ui, sans-serif';
+      const SPACE_GROTESK_TTF = 'https://fonts.gstatic.com/s/spacegrotesk/v22/V8mQoQDjQSkFtoMM3T6r8E7mF71Q-gOoraIAEj7aUUsj.ttf';
 
       const ZODIAC_ELEMENTS = {
         Aries: 'Fire', Leo: 'Fire', Sagittarius: 'Fire',
@@ -371,11 +457,13 @@ Queen of Pentacles,"Signifies a strong connection to nature, nurturing qualities
 King of Pentacles,"It signifies a strong and influential presence, financial prosperity, and the ability to manifest material goals with stability and practicality."
 `;
 
-      // Lightweight procedural Web Audio feedback (zero external downloads, gesture-unlocked)
+      // Slow, long-decay soft acoustic water drop cues (Web Audio, zero external assets)
       class SpatialAudioCues {
         constructor() {
           this.ctx = null;
           this.muted = false;
+          this.dropScale = [0.89, 1.0, 1.06, 1.19, 1.33];
+          this.dropIdx = 0;
         }
         ensureContext() {
           if (!this.ctx) {
@@ -387,31 +475,77 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           }
           return this.ctx;
         }
-        playTone(freq, duration = 0.08, type = 'sine', peakGain = 0.06, endFreq = null) {
+        playDropVoice(ctx, startTime, startFreq, endFreq, decaySec, peakGain, filterFreq) {
+          const osc = ctx.createOscillator();
+          const harmonic = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          const harmGain = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(startFreq, startTime);
+          // Slow liquid bubble-rise glide into resonant water tone
+          osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + 0.17);
+          osc.frequency.exponentialRampToValueAtTime(endFreq * 0.985, startTime + decaySec);
+
+          harmonic.type = 'sine';
+          harmonic.frequency.setValueAtTime(startFreq * 2.0, startTime);
+          harmonic.frequency.exponentialRampToValueAtTime(endFreq * 2.0, startTime + 0.17);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(filterFreq, startTime);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(320, filterFreq * 0.45), startTime + decaySec);
+          filter.Q.value = 1.8;
+
+          // Velvety slow attack (no harsh click) + long resonant decay
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.022);
+          gain.gain.exponentialRampToValueAtTime(peakGain * 0.32, startTime + 0.35);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + decaySec);
+
+          harmGain.gain.setValueAtTime(0.0001, startTime);
+          harmGain.gain.linearRampToValueAtTime(peakGain * 0.14, startTime + 0.03);
+          harmGain.gain.exponentialRampToValueAtTime(0.0001, startTime + decaySec * 0.6);
+
+          osc.connect(filter);
+          harmonic.connect(harmGain);
+          harmGain.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(startTime);
+          harmonic.start(startTime);
+          osc.stop(startTime + decaySec + 0.04);
+          harmonic.stop(startTime + decaySec + 0.04);
+        }
+        waterDrop(pitchMult = null) {
           if (this.muted) return;
           const ctx = this.ensureContext();
           if (!ctx) return;
+          const mult = pitchMult ?? this.dropScale[this.dropIdx++ % this.dropScale.length];
           const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-          if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(peakGain, now + 0.012);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + duration + 0.01);
+          const fStart = 265 * mult;
+          const fEnd = 520 * mult;
+          // Primary soft drop (1.75s silky decay)
+          this.playDropVoice(ctx, now, fStart, fEnd, 1.75, 0.095, 1180);
+          // Two gentle cavern ripple echoes
+          this.playDropVoice(ctx, now + 0.24, fStart * 1.01, fEnd * 1.0, 1.45, 0.032, 860);
+          this.playDropVoice(ctx, now + 0.52, fStart * 1.0, fEnd * 0.99, 1.25, 0.014, 680);
         }
-        tick() { this.playTone(620, 0.055, 'triangle', 0.045, 760); }
-        unlock() { this.playTone(523.25, 0.16, 'sine', 0.06, 783.99); }
+        tick() { this.waterDrop(); }
+        unlock() {
+          this.waterDrop(1.0);
+          setTimeout(() => this.waterDrop(1.25), 160);
+        }
         summon() {
-          this.playTone(293.66, 0.28, 'sine', 0.06, 587.33);
-          setTimeout(() => this.playTone(440, 0.35, 'triangle', 0.045, 880), 90);
+          this.waterDrop(0.85);
+          setTimeout(() => this.waterDrop(1.12), 190);
+          setTimeout(() => this.waterDrop(1.42), 380);
         }
-        reveal() { this.playTone(659.25, 0.25, 'sine', 0.055, 987.77); }
+        reveal() {
+          this.waterDrop(1.18);
+          setTimeout(() => this.waterDrop(1.5), 220);
+        }
       }
 
       class DigitalSeer extends xb.Script {
@@ -422,7 +556,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           this.isPulling = false;
           this.hasToggledProfile = false;
           this.passthroughEnabled = false;
-          this.opticalArMode = false; // High-contrast mode for XREAL Aura optical lenses
+          this.opticalArMode = false;
           this.reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           this.voiceEnabled = true;
 
@@ -433,7 +567,9 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           this.yearIdx = 40; // 1980
           this.signIdx = 0;
 
-          // Root stage group allows clean one-tap Recenter View
+          // References for 2-way sync between 3D spatial panel & 2D desktop profile drawer
+          this.stepperDisplays = {};
+
           this.stageRoot = new THREE.Group();
           this.leftPanel = null;
           this.rightPanel = null;
@@ -456,7 +592,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
             startTime: 0,
             duration: 4.4,
             startZ: -2.5,
-            endZ: -1.45, // Comfort zone: 1.45m (within 1.2m-2.5m guideline)
+            endZ: -1.42,
             startScale: 0.05,
             endScale: 0.48,
             startRotY: -Math.PI * 4,
@@ -482,14 +618,10 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
               inTable2 = true;
               return;
             }
-
             if (inTable1 && line.includes(',')) {
               const parts = line.split(',');
               if (parts.length >= 2 && parts[0].trim() !== 'Name of Card') {
-                this.tarotCards.push({
-                  name: parts[0].trim(),
-                  url: parts[1].trim()
-                });
+                this.tarotCards.push({ name: parts[0].trim(), url: parts[1].trim() });
               }
             } else if (inTable2 && line.includes(',')) {
               const parts = line.split(',');
@@ -507,9 +639,18 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           this.ai = xb.core.ai;
           this.add(this.stageRoot);
 
+          // Wait briefly for Cinzel & Space Grotesk web fonts so 3D Canvas TextViews render them on frame 1
+          if (document.fonts && document.fonts.ready) {
+            try {
+              await Promise.race([
+                document.fonts.ready,
+                new Promise(res => setTimeout(res, 1200))
+              ]);
+            } catch {}
+          }
+
           xb.core.renderer.setClearColor(0x000000, 1.0);
 
-          // 360-degree inward cyberpunk ruins sphere
           const sphereGeo = new THREE.SphereGeometry(450, 60, 40);
           sphereGeo.scale(-1, 1, 1);
           this.panoMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 1.0 });
@@ -532,7 +673,6 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
 
           this.updateEnvironmentBackground();
 
-          // Balanced lighting with crisp rim light so 3D cards pop off dark or optical backgrounds
           const hemiLight = new THREE.HemisphereLight(0xffffff, 0x111122, 3.2);
           this.add(hemiLight);
 
@@ -563,22 +703,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
         }
 
         getPanelBackdrop() {
-          // XREAL Aura Optical AR: black = transparent, so use crisp dark-transparent with bright edges;
-          // Passthrough / 360 Ruins: subtle frosted dark card improves contrast over busy rooms.
-          return this.opticalArMode ? '#00000000' : '#0b0f1acc';
-        }
-
-        applyPanelVisualTheme() {
-          const bg = this.getPanelBackdrop();
-          [this.leftPanel, this.rightPanel, this.summonPanel, this.orbiterPanel].forEach(panel => {
-            if (!panel) return;
-            panel.backgroundColor = bg;
-            if (typeof panel.setBackgroundColor === 'function') {
-              panel.setBackgroundColor(bg);
-            }
-            panel.updateLayouts();
-          });
-          this.syncCompanionHud();
+          return this.opticalArMode ? '#00000000' : '#00000000';
         }
 
         updateEnvironmentBackground() {
@@ -594,7 +719,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
         }
 
         togglePassthrough() {
-          this.audioCues.tick();
+          this.audioCues.waterDrop();
           this.passthroughEnabled = !this.passthroughEnabled;
           this.updateEnvironmentBackground();
           if (this.passthroughBtn) {
@@ -613,7 +738,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
         }
 
         toggleOpticalArMode() {
-          this.audioCues.tick();
+          this.audioCues.waterDrop();
           this.opticalArMode = !this.opticalArMode;
           if (this.opticalArMode && !this.passthroughEnabled) {
             this.passthroughEnabled = true;
@@ -627,11 +752,12 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
             if (typeof this.opticalBtn.setBackgroundColor === 'function') this.opticalBtn.setBackgroundColor(bg);
             if (typeof this.opticalBtn.setFontColor === 'function') this.opticalBtn.setFontColor(fg);
           }
-          this.applyPanelVisualTheme();
+          if (this.orbiterPanel) this.orbiterPanel.updateLayouts();
+          this.syncCompanionHud();
         }
 
         toggleReducedMotion() {
-          this.audioCues.tick();
+          this.audioCues.waterDrop();
           this.reducedMotion = !this.reducedMotion;
           if (this.motionBtn) {
             const label = this.reducedMotion ? 'Motion: Calm' : 'Motion: Full';
@@ -650,12 +776,14 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           this.audioCues.muted = !this.voiceEnabled;
           if (!this.voiceEnabled && 'speechSynthesis' in window) {
             window.speechSynthesis.cancel();
+          } else if (this.voiceEnabled) {
+            this.audioCues.waterDrop();
           }
           this.syncCompanionHud();
         }
 
         recenterStage() {
-          this.audioCues.tick();
+          this.audioCues.waterDrop();
           const cam = xb.core && xb.core.camera;
           if (!cam) return;
           const camPos = new THREE.Vector3();
@@ -663,10 +791,8 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           cam.getWorldPosition(camPos);
           cam.getWorldQuaternion(camQuat);
 
-          // Align stage yaw to user's forward gaze while keeping upright horizon (zero roll/pitch nausea)
           const euler = new THREE.Euler().setFromQuaternion(camQuat, 'YXZ');
           this.stageRoot.rotation.set(0, euler.y, 0);
-          // Match eye height with comfortable slight downward gaze (~0.1m below eye level)
           const yOffset = Math.max(-0.4, Math.min(0.6, camPos.y - 1.45));
           this.stageRoot.position.set(camPos.x, yOffset, camPos.z);
         }
@@ -697,44 +823,45 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
 
           const videoGeo = new THREE.PlaneGeometry(1.44, 2.5);
           this.portraitVideoMesh = new THREE.Mesh(videoGeo, videoMat);
-          this.portraitVideoMesh.position.set(0, 1.38, -1.62);
+          this.portraitVideoMesh.position.set(0, 1.40, -1.62);
           this.portraitVideoMesh.scale.setScalar(0.5);
           this.stageRoot.add(this.portraitVideoMesh);
         }
 
         createProfilePanel() {
-          // Ergonomic curved left spatial panel inside 1.45-1.65m comfort cone
+          // Positioned comfortably inside both 16:9 desktop viewports and XREAL Aura / Quest FOV
           this.leftPanel = new xb.SpatialPanel({
-            width: 1.35,
-            height: 1.65,
-            backgroundColor: this.getPanelBackdrop(),
+            width: 1.38,
+            height: 1.66,
+            backgroundColor: '#00000000',
             showEdge: true
           });
-          this.leftPanel.position.set(-1.16, 1.36, -1.52);
-          this.leftPanel.rotation.set(0, Math.PI / 5.5, 0);
+          this.leftPanel.position.set(-1.06, 1.40, -1.55);
+          this.leftPanel.rotation.set(0, Math.PI / 7, 0);
           this.stageRoot.add(this.leftPanel);
 
           const grid = this.leftPanel.addGrid();
 
           grid.addRow({ weight: 0.12 }).addText({
             text: 'Cosmic Profile',
-            font: GOOGLE_SANS_FONT,
+            font: MYSTICAL_CSS_FONT,
             fontSize: 0.105,
             fontColor: '#00f0ff'
           });
 
           const toggleRow = grid.addRow({ weight: 0.14 });
-          toggleRow.addCol({ weight: 0.5 }).addText({
+          toggleRow.addCol({ weight: 0.52 }).addText({
             text: 'Passthrough',
-            font: GOOGLE_SANS_FONT,
-            fontSize: 0.105,
+            font: MODERN_CSS_FONT,
+            fontSize: 0.095,
             anchorX: 'left',
-            fontColor: '#00f0ff'
+            fontColor: '#67e8f9'
           });
 
-          this.passthroughBtn = toggleRow.addCol({ weight: 0.5 }).addTextButton({
+          this.passthroughBtn = toggleRow.addCol({ weight: 0.48 }).addTextButton({
             text: 'OFF',
-            fontSize: 0.34,
+            font: MODERN_CSS_FONT,
+            fontSize: 0.28,
             backgroundColor: '#1b2236',
             fontColor: '#cbd5e1'
           });
@@ -742,27 +869,27 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
 
           grid.addRow({ weight: 0.04 });
 
-          this.createStepperRow(grid, 0.14, 'Identity',
+          this.createStepperRow(grid, 0.14, 'identity', 'Identity',
             () => IDENTITIES[this.identityIdx],
             () => { this.identityIdx = (this.identityIdx - 1 + IDENTITIES.length) % IDENTITIES.length; },
             () => { this.identityIdx = (this.identityIdx + 1) % IDENTITIES.length; }
           );
-          this.createStepperRow(grid, 0.14, 'Birth Month',
+          this.createStepperRow(grid, 0.14, 'month', 'Birth Month',
             () => MONTHS[this.monthIdx],
             () => { this.monthIdx = (this.monthIdx - 1 + MONTHS.length) % MONTHS.length; },
             () => { this.monthIdx = (this.monthIdx + 1) % MONTHS.length; }
           );
-          this.createStepperRow(grid, 0.14, 'Birth Day',
+          this.createStepperRow(grid, 0.14, 'day', 'Birth Day',
             () => String(DAYS[this.dayIdx]),
             () => { this.dayIdx = (this.dayIdx - 1 + DAYS.length) % DAYS.length; },
             () => { this.dayIdx = (this.dayIdx + 1) % DAYS.length; }
           );
-          this.createStepperRow(grid, 0.14, 'Birth Year',
+          this.createStepperRow(grid, 0.14, 'year', 'Birth Year',
             () => String(YEARS[this.yearIdx]),
             () => { this.yearIdx = (this.yearIdx - 1 + YEARS.length) % YEARS.length; },
             () => { this.yearIdx = (this.yearIdx + 1) % YEARS.length; }
           );
-          this.createStepperRow(grid, 0.14, 'Zodiac Sign',
+          this.createStepperRow(grid, 0.14, 'sign', 'Zodiac Sign',
             () => SIGNS[this.signIdx],
             () => { this.signIdx = (this.signIdx - 1 + SIGNS.length) % SIGNS.length; },
             () => { this.signIdx = (this.signIdx + 1) % SIGNS.length; }
@@ -771,113 +898,124 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           this.leftPanel.updateLayouts();
         }
 
-        createStepperRow(grid, weight, labelText, getValueFn, onPrevFn, onNextFn) {
+        createStepperRow(grid, weight, key, labelText, getValueFn, onPrevFn, onNextFn) {
           const row = grid.addRow({ weight: weight });
 
-          row.addCol({ weight: 0.36 }).addText({
+          row.addCol({ weight: 0.38 }).addText({
             text: labelText,
-            font: GOOGLE_SANS_FONT,
-            fontSize: 0.105,
+            font: MYSTICAL_CSS_FONT,
+            fontSize: 0.088,
             anchorX: 'left',
-            fontColor: '#00f0ff'
+            fontColor: '#67e8f9'
           });
 
-          // Generous hitbox arrow buttons with high-contrast magenta accent
-          const prevBtn = row.addCol({ weight: 0.16 }).addIconButton({
+          const prevBtn = row.addCol({ weight: 0.15 }).addIconButton({
             text: 'arrow_left',
-            fontSize: 0.62,
+            fontSize: 0.60,
             backgroundColor: '#221042',
             fontColor: '#ff2a95'
           });
 
           const displayVal = row.addCol({ weight: 0.32 }).addText({
             text: getValueFn(),
-            font: GOOGLE_SANS_FONT,
-            fontSize: 0.105,
+            font: MODERN_CSS_FONT,
+            fontSize: 0.095,
             fontColor: '#ffffff'
           });
+          this.stepperDisplays[key] = { view: displayVal, getValue: getValueFn };
 
-          const nextBtn = row.addCol({ weight: 0.16 }).addIconButton({
+          const nextBtn = row.addCol({ weight: 0.15 }).addIconButton({
             text: 'arrow_right',
-            fontSize: 0.62,
+            fontSize: 0.60,
             backgroundColor: '#221042',
             fontColor: '#ff2a95'
           });
 
           prevBtn.onTriggered = () => {
-            this.audioCues.tick();
+            this.audioCues.waterDrop();
             onPrevFn();
             displayVal.setText(getValueFn());
+            this.syncProfileDrawerValues();
             this.handleProfileInteraction();
           };
           nextBtn.onTriggered = () => {
-            this.audioCues.tick();
+            this.audioCues.waterDrop();
             onNextFn();
             displayVal.setText(getValueFn());
+            this.syncProfileDrawerValues();
             this.handleProfileInteraction();
           };
+        }
+
+        refresh3DProfileDisplays() {
+          Object.values(this.stepperDisplays).forEach(entry => {
+            if (entry && entry.view && typeof entry.view.setText === 'function') {
+              entry.view.setText(entry.getValue());
+            }
+          });
+          if (this.leftPanel) this.leftPanel.updateLayouts();
         }
 
         createReadingPanel() {
           this.rightPanel = new xb.SpatialPanel({
-            width: 1.35,
-            height: 1.55,
-            backgroundColor: this.getPanelBackdrop(),
+            width: 1.38,
+            height: 1.56,
+            backgroundColor: '#00000000',
             showEdge: true
           });
-          this.rightPanel.position.set(1.16, 1.36, -1.52);
-          this.rightPanel.rotation.set(0, -Math.PI / 5.5, 0);
+          this.rightPanel.position.set(1.06, 1.40, -1.55);
+          this.rightPanel.rotation.set(0, -Math.PI / 7, 0);
           this.stageRoot.add(this.rightPanel);
 
           this.rightGrid = this.rightPanel.addGrid();
 
-          this.cardTitleText = this.rightGrid.addRow({ weight: 0.15 }).addText({
+          this.cardTitleText = this.rightGrid.addRow({ weight: 0.16 }).addText({
             text: 'Gaze into the Cosmos',
-            font: GOOGLE_SANS_FONT,
-            fontSize: 0.11,
+            font: MYSTICAL_CSS_FONT,
+            fontSize: 0.10,
             fontColor: '#ffd700'
           });
 
           this.readingText = new xb.ScrollingTroikaTextView({
-            text: 'Adjust any coordinate on Cosmic Profile (left) to unlock Summon Tarot Card below. Press R or tap Recenter anytime to realign your view.',
-            font: GOOGLE_SANS_FONT,
-            fontSize: 0.058,
+            text: 'Align your Cosmic Profile on the left (or tap Profile below on desktop), then summon your Tarot card.',
+            font: SPACE_GROTESK_TTF,
+            fontSize: 0.056,
             textAlign: 'left'
           });
 
-          this.rightGrid.addRow({ weight: 0.85 }).add(this.readingText);
+          this.rightGrid.addRow({ weight: 0.84 }).add(this.readingText);
           this.rightPanel.updateLayouts();
         }
 
         createSummonPanel() {
-          // Raised slightly into natural downward gaze (0.86m) to reduce neck tilt
+          // Wider single-line button panel so "Summon Tarot Card" never wraps awkwardly
           this.summonPanel = new xb.SpatialPanel({
-            width: 0.78,
-            height: 0.24,
-            backgroundColor: this.getPanelBackdrop(),
+            width: 1.06,
+            height: 0.22,
+            backgroundColor: '#00000000',
             showEdge: true
           });
-          this.summonPanel.position.set(0, 0.86, -1.22);
-          this.summonPanel.rotation.set(-Math.PI / 10, 0, 0);
+          this.summonPanel.position.set(0, 0.88, -1.25);
+          this.summonPanel.rotation.set(-Math.PI / 11, 0, 0);
           this.stageRoot.add(this.summonPanel);
 
           const summonGrid = this.summonPanel.addGrid();
           const btnRow = summonGrid.addRow({ weight: 1.0 });
 
-          // Legible locked state (higher contrast than #666666 for optical AR readability)
           this.summonBtn = btnRow.addTextButton({
             text: 'Summon Tarot Card',
-            fontColor: '#a8b2c8',
+            font: MYSTICAL_CSS_FONT,
+            fontColor: '#b8c4db',
             backgroundColor: '#181e2e',
-            fontSize: 0.34
+            fontSize: 0.22
           });
 
           this.summonBtn.onTriggered = () => {
             if (this.hasToggledProfile && !this.isPulling) {
               this.drawCard();
             } else if (!this.hasToggledProfile) {
-              this.audioCues.tick();
-              this.setReadingOutput('Profile Locked', 'Adjust at least one Cosmic Profile selector on the left to awaken the Tarot deck.');
+              this.audioCues.waterDrop(0.82);
+              this.setReadingOutput('Profile Locked', 'Adjust at least one Cosmic Profile selector on the left (or tap Profile below) to awaken the Tarot deck.');
             }
           };
 
@@ -885,15 +1023,14 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
         }
 
         createComfortOrbiter() {
-          // Android XR Orbiter Pattern: compact comfort strip beneath Summon Panel
           this.orbiterPanel = new xb.SpatialPanel({
-            width: 0.96,
+            width: 1.06,
             height: 0.14,
-            backgroundColor: this.getPanelBackdrop(),
+            backgroundColor: '#00000000',
             showEdge: true
           });
-          this.orbiterPanel.position.set(0, 0.64, -1.18);
-          this.orbiterPanel.rotation.set(-Math.PI / 8, 0, 0);
+          this.orbiterPanel.position.set(0, 0.67, -1.21);
+          this.orbiterPanel.rotation.set(-Math.PI / 9, 0, 0);
           this.stageRoot.add(this.orbiterPanel);
 
           const grid = this.orbiterPanel.addGrid();
@@ -901,7 +1038,8 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
 
           this.recenterBtn = row.addCol({ weight: 0.33 }).addTextButton({
             text: 'Recenter',
-            fontSize: 0.28,
+            font: MODERN_CSS_FONT,
+            fontSize: 0.24,
             backgroundColor: '#1b2236',
             fontColor: '#00f0ff'
           });
@@ -909,7 +1047,8 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
 
           this.opticalBtn = row.addCol({ weight: 0.34 }).addTextButton({
             text: 'Aura AR: OFF',
-            fontSize: 0.26,
+            font: MODERN_CSS_FONT,
+            fontSize: 0.22,
             backgroundColor: '#1b2236',
             fontColor: '#e2f8ff'
           });
@@ -917,7 +1056,8 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
 
           this.motionBtn = row.addCol({ weight: 0.33 }).addTextButton({
             text: this.reducedMotion ? 'Motion: Calm' : 'Motion: Full',
-            fontSize: 0.26,
+            font: MODERN_CSS_FONT,
+            fontSize: 0.22,
             backgroundColor: this.reducedMotion ? '#00f0ff' : '#1b2236',
             fontColor: this.reducedMotion ? '#050812' : '#e2f8ff'
           });
@@ -926,10 +1066,38 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           this.orbiterPanel.updateLayouts();
         }
 
+        populateSelect(selectEl, items, selectedIdx) {
+          if (!selectEl) return;
+          selectEl.textContent = '';
+          items.forEach((val, idx) => {
+            const opt = document.createElement('option');
+            opt.value = String(idx);
+            opt.textContent = String(val);
+            if (idx === selectedIdx) opt.selected = true;
+            selectEl.appendChild(opt);
+          });
+        }
+
+        syncProfileDrawerValues() {
+          const sId = document.getElementById('sel-identity');
+          const sMo = document.getElementById('sel-month');
+          const sDy = document.getElementById('sel-day');
+          const sYr = document.getElementById('sel-year');
+          const sSg = document.getElementById('sel-sign');
+          if (sId) sId.value = String(this.identityIdx);
+          if (sMo) sMo.value = String(this.monthIdx);
+          if (sDy) sDy.value = String(this.dayIdx);
+          if (sYr) sYr.value = String(this.yearIdx);
+          if (sSg) sSg.value = String(this.signIdx);
+        }
+
         bindCompanionControls() {
           const hud = document.getElementById('companion-hud');
           if (hud) hud.style.display = 'flex';
 
+          const profileBtn = document.getElementById('hud-profile-btn');
+          const profileDrawer = document.getElementById('profile-drawer');
+          const profileClose = document.getElementById('profile-close-btn');
           const summonBtn = document.getElementById('hud-summon-btn');
           const recenterBtn = document.getElementById('hud-recenter-btn');
           const passBtn = document.getElementById('hud-passthrough-btn');
@@ -939,6 +1107,50 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           const capBtn = document.getElementById('hud-captions-btn');
           const srBox = document.getElementById('sr-live-reading');
           const srClose = document.getElementById('sr-close-btn');
+
+          // Populate 2D Desktop Cosmic Profile dropdowns (2-way synced with 3D panel)
+          const sId = document.getElementById('sel-identity');
+          const sMo = document.getElementById('sel-month');
+          const sDy = document.getElementById('sel-day');
+          const sYr = document.getElementById('sel-year');
+          const sSg = document.getElementById('sel-sign');
+
+          this.populateSelect(sId, IDENTITIES, this.identityIdx);
+          this.populateSelect(sMo, MONTHS, this.monthIdx);
+          this.populateSelect(sDy, DAYS, this.dayIdx);
+          this.populateSelect(sYr, YEARS, this.yearIdx);
+          this.populateSelect(sSg, SIGNS, this.signIdx);
+
+          const bindSelect = (el, setter) => {
+            if (!el) return;
+            el.addEventListener('change', () => {
+              this.audioCues.waterDrop();
+              setter(parseInt(el.value, 10) || 0);
+              this.refresh3DProfileDisplays();
+              this.handleProfileInteraction();
+            });
+          };
+          bindSelect(sId, v => { this.identityIdx = v; });
+          bindSelect(sMo, v => { this.monthIdx = v; });
+          bindSelect(sDy, v => { this.dayIdx = v; });
+          bindSelect(sYr, v => { this.yearIdx = v; });
+          bindSelect(sSg, v => { this.signIdx = v; });
+
+          const toggleProfileDrawer = () => {
+            if (!profileDrawer || !profileBtn) return;
+            this.audioCues.waterDrop();
+            const isOpen = profileDrawer.style.display === 'block';
+            profileDrawer.style.display = isOpen ? 'none' : 'block';
+            profileBtn.setAttribute('aria-pressed', String(!isOpen));
+          };
+          if (profileBtn) profileBtn.addEventListener('click', toggleProfileDrawer);
+          if (profileClose && profileDrawer && profileBtn) {
+            profileClose.addEventListener('click', () => {
+              this.audioCues.waterDrop();
+              profileDrawer.style.display = 'none';
+              profileBtn.setAttribute('aria-pressed', 'false');
+            });
+          }
 
           if (summonBtn) summonBtn.addEventListener('click', () => {
             if (!this.hasToggledProfile) this.handleProfileInteraction();
@@ -950,22 +1162,26 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           if (motBtn) motBtn.addEventListener('click', () => this.toggleReducedMotion());
           if (voiceBtn) voiceBtn.addEventListener('click', () => this.toggleVoice());
           if (capBtn && srBox) capBtn.addEventListener('click', () => {
+            this.audioCues.waterDrop();
             const isOpen = srBox.style.display === 'block';
             srBox.style.display = isOpen ? 'none' : 'block';
             capBtn.setAttribute('aria-pressed', String(!isOpen));
           });
           if (srClose && srBox && capBtn) srClose.addEventListener('click', () => {
+            this.audioCues.waterDrop();
             srBox.style.display = 'none';
             capBtn.setAttribute('aria-pressed', 'false');
           });
 
-          // Accessible desktop keyboard shortcuts
           window.addEventListener('keydown', (ev) => {
-            if (ev.target && ['INPUT', 'TEXTAREA'].includes(ev.target.tagName)) return;
+            if (ev.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target.tagName)) return;
             const key = ev.key.toLowerCase();
-            if (key === ' ' && this.hasToggledProfile && !this.isPulling) {
+            if (key === ' ' && !this.isPulling) {
               ev.preventDefault();
+              if (!this.hasToggledProfile) this.handleProfileInteraction();
               this.drawCard();
+            } else if (key === 'f') {
+              toggleProfileDrawer();
             } else if (key === 'r') {
               this.recenterStage();
             } else if (key === 'p') {
@@ -993,9 +1209,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
 
           if (summonBtn) {
             summonBtn.disabled = this.isPulling;
-            summonBtn.textContent = this.isPulling
-              ? 'Summoning...'
-              : (this.hasToggledProfile ? 'Summon Card' : 'Quick Summon');
+            summonBtn.textContent = this.isPulling ? 'Summoning...' : 'Summon Card';
           }
           if (passBtn) {
             passBtn.textContent = `Passthrough: ${this.passthroughEnabled ? 'ON' : 'OFF'}`;
@@ -1019,7 +1233,6 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           if (this.cardTitleText) this.cardTitleText.setText(title);
           if (this.readingText) this.readingText.setText(body);
           if (this.rightPanel) this.rightPanel.updateLayouts();
-          // Sanitized textContent update for screen readers & 2D caption box
           const srTitle = document.getElementById('sr-card-title');
           const srBody = document.getElementById('sr-card-body');
           if (srTitle) srTitle.textContent = title;
@@ -1113,7 +1326,6 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
         async speakReading(textToSpeak) {
           if (!this.voiceEnabled || !textToSpeak) return;
 
-          // 1) Optional secure serverless TTS proxy (no API key exposed in client)
           if (TTS_PROXY_URL) {
             try {
               const ttsResponse = await fetch(TTS_PROXY_URL, {
@@ -1122,7 +1334,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
                 body: JSON.stringify({
                   text: textToSpeak,
                   voice_id: ELEVEN_LABS_VOICE_ID,
-                  model_id: 'eleven_monolingual_v1',
+                  model_id: 'eleven_multilingual_v2',
                   voice_settings: { stability: 0.5, similarity_boost: 0.75 }
                 })
               });
@@ -1143,7 +1355,6 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
             }
           }
 
-          // 2) Zero-cost, zero-key browser Web Speech API fallback
           if ('speechSynthesis' in window) {
             try {
               window.speechSynthesis.cancel();
@@ -1178,8 +1389,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
             this.currentCardViewer.add(modelScene);
 
             if (this.reducedMotion) {
-              // Motion-comfort mode: gentle short fade-in approach without rapid multi-spin
-              this.currentCardViewer.position.set(0, 1.38, -1.75);
+              this.currentCardViewer.position.set(0, 1.40, -1.75);
               this.currentCardViewer.scale.setScalar(0.32);
               this.currentCardViewer.rotation.set(0, Math.PI, Math.PI);
               this.stageRoot.add(this.currentCardViewer);
@@ -1195,7 +1405,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
                 endRotY: Math.PI
               };
             } else {
-              this.currentCardViewer.position.set(0, 1.38, -2.5);
+              this.currentCardViewer.position.set(0, 1.40, -2.5);
               this.currentCardViewer.scale.setScalar(0.05);
               this.currentCardViewer.rotation.set(0, -Math.PI * 4, Math.PI);
               this.stageRoot.add(this.currentCardViewer);
@@ -1253,7 +1463,6 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
         video.crossOrigin = 'anonymous';
         video.play().catch(() => {});
 
-        // Gesture-gated intro music: begins at 0:53 with 2.5s fade-in to 50% volume
         const startAudioOnInteraction = () => {
           if (video.paused) {
             video.playbackRate = 1.0;
@@ -1292,7 +1501,6 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
             }
           }, 50);
 
-          // Detach video element so WebGL VideoTexture continues streaming seamlessly
           document.body.appendChild(video);
           video.style.position = 'absolute';
           video.style.width = '1px';
