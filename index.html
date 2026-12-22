@@ -8,7 +8,7 @@
     <meta name="referrer" content="no-referrer" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;900&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link type="text/css" rel="stylesheet" href="https://xrblocks.github.io/css/xr.css" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -174,8 +174,9 @@
         border-radius: 14px;
         background: rgba(11, 15, 26, 0.9);
         border: 1px solid rgba(255, 215, 0, 0.55);
+        font-family: 'Libre Baskerville', Georgia, serif;
         font-size: 13px;
-        line-height: 1.5;
+        line-height: 1.55;
         color: #f8fafc;
         backdrop-filter: blur(10px);
       }
@@ -280,10 +281,10 @@
       const GEMINI_PROXY_URL = RUNTIME_CONFIG.geminiProxyUrl || '';
       const ELEVEN_LABS_VOICE_ID = RUNTIME_CONFIG.voiceId || 'Pyh1XXLiZS0Dfustg9ps';
 
-      // Canvas 2D CSS font families (used by xb.TextView / addText) & verified Google Fonts TTFs (used by Troika SDF)
-      const MYSTICAL_CSS_FONT = '"Cinzel", Georgia, serif';
-      const MODERN_CSS_FONT = '"Space Grotesk", system-ui, sans-serif';
+      // Verified Google Fonts TTF URLs for Troika SDF 3D Text (xb.TextView & ScrollingTroikaTextView)
+      const CINZEL_TTF = 'https://fonts.gstatic.com/s/cinzel/v26/8vIU7ww63mVu7gtR-kwKxNvkNOjw-gjgTYo.ttf';
       const SPACE_GROTESK_TTF = 'https://fonts.gstatic.com/s/spacegrotesk/v22/V8mQoQDjQSkFtoMM3T6r8E7mF71Q-gOoraIAEj7aUUsj.ttf';
+      const BASKERVILLE_TTF = 'https://fonts.gstatic.com/s/librebaskerville/v24/kmKUZrc3Hgbbcjq75U4uslyuy4kn0olVQ-LglH6T17uj8Q4SCQ.ttf';
 
       const ZODIAC_ELEMENTS = {
         Aries: 'Fire', Leo: 'Fire', Sagittarius: 'Fire',
@@ -592,9 +593,9 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
             startTime: 0,
             duration: 4.4,
             startZ: -2.5,
-            endZ: -1.42,
+            endZ: -1.52,
             startScale: 0.05,
-            endScale: 0.48,
+            endScale: 0.36,
             startRotY: -Math.PI * 4,
             endRotY: Math.PI
           };
@@ -829,39 +830,39 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
         }
 
         createProfilePanel() {
-          // Positioned comfortably inside both 16:9 desktop viewports and XREAL Aura / Quest FOV
+          // Positioned cleanly to the left of the floating card with generous breathing room
           this.leftPanel = new xb.SpatialPanel({
-            width: 1.38,
+            width: 1.32,
             height: 1.66,
             backgroundColor: '#00000000',
             showEdge: true
           });
-          this.leftPanel.position.set(-1.06, 1.40, -1.55);
-          this.leftPanel.rotation.set(0, Math.PI / 7, 0);
+          this.leftPanel.position.set(-1.46, 1.40, -1.72);
+          this.leftPanel.rotation.set(0, Math.PI / 9, 0);
           this.stageRoot.add(this.leftPanel);
 
           const grid = this.leftPanel.addGrid();
 
           grid.addRow({ weight: 0.12 }).addText({
             text: 'Cosmic Profile',
-            font: MYSTICAL_CSS_FONT,
-            fontSize: 0.105,
+            font: CINZEL_TTF,
+            fontSize: 0.095,
             fontColor: '#00f0ff'
           });
 
           const toggleRow = grid.addRow({ weight: 0.14 });
           toggleRow.addCol({ weight: 0.52 }).addText({
             text: 'Passthrough',
-            font: MODERN_CSS_FONT,
-            fontSize: 0.095,
+            font: SPACE_GROTESK_TTF,
+            fontSize: 0.088,
             anchorX: 'left',
             fontColor: '#67e8f9'
           });
 
           this.passthroughBtn = toggleRow.addCol({ weight: 0.48 }).addTextButton({
             text: 'OFF',
-            font: MODERN_CSS_FONT,
-            fontSize: 0.28,
+            font: SPACE_GROTESK_TTF,
+            fontSize: 0.26,
             backgroundColor: '#1b2236',
             fontColor: '#cbd5e1'
           });
@@ -903,23 +904,23 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
 
           row.addCol({ weight: 0.38 }).addText({
             text: labelText,
-            font: MYSTICAL_CSS_FONT,
-            fontSize: 0.088,
+            font: CINZEL_TTF,
+            fontSize: 0.080,
             anchorX: 'left',
             fontColor: '#67e8f9'
           });
 
           const prevBtn = row.addCol({ weight: 0.15 }).addIconButton({
             text: 'arrow_left',
-            fontSize: 0.60,
+            fontSize: 0.56,
             backgroundColor: '#221042',
             fontColor: '#ff2a95'
           });
 
           const displayVal = row.addCol({ weight: 0.32 }).addText({
             text: getValueFn(),
-            font: MODERN_CSS_FONT,
-            fontSize: 0.095,
+            font: SPACE_GROTESK_TTF,
+            fontSize: 0.088,
             fontColor: '#ffffff'
           });
           this.stepperDisplays[key] = { view: displayVal, getValue: getValueFn };
@@ -957,29 +958,30 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
         }
 
         createReadingPanel() {
+          // Positioned cleanly to the right of the summoned 3D card so the card never overlaps reading text
           this.rightPanel = new xb.SpatialPanel({
-            width: 1.38,
+            width: 1.26,
             height: 1.56,
             backgroundColor: '#00000000',
             showEdge: true
           });
-          this.rightPanel.position.set(1.06, 1.40, -1.55);
-          this.rightPanel.rotation.set(0, -Math.PI / 7, 0);
+          this.rightPanel.position.set(1.48, 1.40, -1.72);
+          this.rightPanel.rotation.set(0, -Math.PI / 9, 0);
           this.stageRoot.add(this.rightPanel);
 
           this.rightGrid = this.rightPanel.addGrid();
 
           this.cardTitleText = this.rightGrid.addRow({ weight: 0.16 }).addText({
             text: 'Gaze into the Cosmos',
-            font: MYSTICAL_CSS_FONT,
-            fontSize: 0.10,
+            font: CINZEL_TTF,
+            fontSize: 0.095,
             fontColor: '#ffd700'
           });
 
           this.readingText = new xb.ScrollingTroikaTextView({
             text: 'Align your Cosmic Profile on the left (or tap Profile below on desktop), then summon your Tarot card.',
-            font: SPACE_GROTESK_TTF,
-            fontSize: 0.056,
+            font: BASKERVILLE_TTF,
+            fontSize: 0.048,
             textAlign: 'left'
           });
 
@@ -995,7 +997,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
             backgroundColor: '#00000000',
             showEdge: true
           });
-          this.summonPanel.position.set(0, 0.88, -1.25);
+          this.summonPanel.position.set(0, 0.86, -1.32);
           this.summonPanel.rotation.set(-Math.PI / 11, 0, 0);
           this.stageRoot.add(this.summonPanel);
 
@@ -1004,7 +1006,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
 
           this.summonBtn = btnRow.addTextButton({
             text: 'Summon Tarot Card',
-            font: MYSTICAL_CSS_FONT,
+            font: CINZEL_TTF,
             fontColor: '#b8c4db',
             backgroundColor: '#181e2e',
             fontSize: 0.22
@@ -1038,7 +1040,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
 
           this.recenterBtn = row.addCol({ weight: 0.33 }).addTextButton({
             text: 'Recenter',
-            font: MODERN_CSS_FONT,
+            font: SPACE_GROTESK_TTF,
             fontSize: 0.24,
             backgroundColor: '#1b2236',
             fontColor: '#00f0ff'
@@ -1047,7 +1049,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
 
           this.opticalBtn = row.addCol({ weight: 0.34 }).addTextButton({
             text: 'Aura AR: OFF',
-            font: MODERN_CSS_FONT,
+            font: SPACE_GROTESK_TTF,
             fontSize: 0.22,
             backgroundColor: '#1b2236',
             fontColor: '#e2f8ff'
@@ -1056,7 +1058,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
 
           this.motionBtn = row.addCol({ weight: 0.33 }).addTextButton({
             text: this.reducedMotion ? 'Motion: Calm' : 'Motion: Full',
-            font: MODERN_CSS_FONT,
+            font: SPACE_GROTESK_TTF,
             fontSize: 0.22,
             backgroundColor: this.reducedMotion ? '#00f0ff' : '#1b2236',
             fontColor: this.reducedMotion ? '#050812' : '#e2f8ff'
@@ -1389,18 +1391,18 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
             this.currentCardViewer.add(modelScene);
 
             if (this.reducedMotion) {
-              this.currentCardViewer.position.set(0, 1.40, -1.75);
-              this.currentCardViewer.scale.setScalar(0.32);
+              this.currentCardViewer.position.set(0, 1.40, -1.78);
+              this.currentCardViewer.scale.setScalar(0.28);
               this.currentCardViewer.rotation.set(0, Math.PI, Math.PI);
               this.stageRoot.add(this.currentCardViewer);
               this.animationState = {
                 active: true,
                 startTime: performance.now(),
                 duration: 1.0,
-                startZ: -1.75,
-                endZ: -1.42,
-                startScale: 0.32,
-                endScale: 0.48,
+                startZ: -1.78,
+                endZ: -1.52,
+                startScale: 0.28,
+                endScale: 0.36,
                 startRotY: Math.PI,
                 endRotY: Math.PI
               };
@@ -1414,9 +1416,9 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
                 startTime: performance.now(),
                 duration: 4.4,
                 startZ: -2.5,
-                endZ: -1.42,
+                endZ: -1.52,
                 startScale: 0.05,
-                endScale: 0.48,
+                endScale: 0.36,
                 startRotY: -Math.PI * 4,
                 endRotY: Math.PI
               };
