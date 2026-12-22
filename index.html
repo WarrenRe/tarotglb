@@ -1,0 +1,1324 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Digital Seer | WebXR Astrology &amp; Tarot Experience</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Digital Seer — An UrbanMasque WebXR Astrology &amp; Tarot Experience built with Three.js and XR Blocks." />
+    <meta name="referrer" content="no-referrer" />
+    <link type="text/css" rel="stylesheet" href="https://xrblocks.github.io/css/xr.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      window.litDisableBundleWarning = true;
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.182.0/examples/jsm/",
+          "troika-three-text": "https://cdn.jsdelivr.net/gh/protectwise/troika@028b81cf308f0f22e5aa8e78196be56ec1997af5/packages/troika-three-text/src/index.js",
+          "troika-three-utils": "https://cdn.jsdelivr.net/gh/protectwise/troika@v0.52.4/packages/troika-three-utils/src/index.js",
+          "troika-worker-utils": "https://cdn.jsdelivr.net/gh/protectwise/troika@v0.52.4/packages/troika-worker-utils/src/index.js",
+          "bidi-js": "https://esm.sh/bidi-js@%5E1.0.2?target=es2022",
+          "webgl-sdf-generator": "https://esm.sh/webgl-sdf-generator@1.1.1/es2022/webgl-sdf-generator.mjs",
+          "lit": "https://cdn.jsdelivr.net/gh/lit/dist@3/core/lit-core.min.js",
+          "lit/": "https://esm.run/lit@3/",
+          "xrblocks": "https://cdn.jsdelivr.net/npm/xrblocks@0.14.1/build/xrblocks.js",
+          "xrblocks/addons/": "https://cdn.jsdelivr.net/npm/xrblocks@0.14.1/build/addons/",
+          "@google/genai": "https://cdn.jsdelivr.net/npm/@google/genai/+esm"
+        }
+      }
+    </script>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+      body {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        background-color: #000000;
+        color: #f8fafc;
+        overflow: hidden;
+      }
+      .glow-text {
+        text-shadow: 0 0 12px rgba(0, 240, 255, 0.7), 0 0 24px rgba(255, 0, 127, 0.45);
+      }
+      .neon-border {
+        box-shadow: 0 0 18px rgba(0, 240, 255, 0.35), inset 0 0 16px rgba(255, 0, 127, 0.2);
+        border: 1px solid rgba(0, 240, 255, 0.55);
+      }
+      .neon-button {
+        background: linear-gradient(135deg, #ff007f 0%, #7b00ff 100%);
+        box-shadow: 0 0 22px rgba(255, 0, 127, 0.65);
+        transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.25s ease;
+      }
+      .neon-button:hover,
+      .neon-button:focus-visible {
+        transform: scale(1.05);
+        box-shadow: 0 0 32px rgba(255, 0, 127, 0.9), 0 0 12px rgba(0, 240, 255, 0.65);
+        outline: 2px solid #00f0ff;
+        outline-offset: 3px;
+      }
+      /* Accessible 2D Desktop/Companion Controls Overlay (W3C XAUR / Fallback) */
+      #companion-hud {
+        position: fixed;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 40;
+        display: none;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 8px 12px;
+        border-radius: 9999px;
+        background: rgba(11, 15, 26, 0.86);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(0, 240, 255, 0.45);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+        max-width: 94vw;
+      }
+      .hud-btn {
+        padding: 6px 12px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        border: 1px solid rgba(0, 240, 255, 0.45);
+        background: rgba(20, 26, 46, 0.9);
+        color: #e2f8ff;
+        cursor: pointer;
+        transition: background 0.15s ease, transform 0.15s ease;
+      }
+      .hud-btn:hover,
+      .hud-btn:focus-visible {
+        background: rgba(0, 240, 255, 0.22);
+        outline: 2px solid #00f0ff;
+        outline-offset: 2px;
+      }
+      .hud-btn[aria-pressed="true"] {
+        background: #00f0ff;
+        color: #050812;
+        border-color: #00f0ff;
+      }
+      .hud-btn-primary {
+        background: linear-gradient(135deg, #df00ff 0%, #6b00cc 100%);
+        border-color: #f0abfc;
+        color: #ffffff;
+      }
+      .hud-btn-primary:disabled {
+        background: #1e2433;
+        border-color: #475569;
+        color: #94a3b8;
+        cursor: not-allowed;
+      }
+      #sr-live-reading {
+        position: fixed;
+        top: 12px;
+        right: 12px;
+        z-index: 40;
+        max-width: 320px;
+        display: none;
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: rgba(11, 15, 26, 0.88);
+        border: 1px solid rgba(255, 215, 0, 0.55);
+        font-size: 12px;
+        line-height: 1.45;
+        color: #f8fafc;
+        backdrop-filter: blur(10px);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .neon-button, .hud-btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 2D Landing Screen Gateway Portal -->
+    <main id="landing-container" class="absolute inset-0 z-50 flex items-center justify-center bg-black overflow-hidden" aria-label="Digital Seer Entry Portal">
+      <video id="intro-video" class="absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-1000" loop muted playsinline autoplay crossorigin="anonymous" aria-hidden="true">
+        <source src="https://raw.githubusercontent.com/WarrenRe/Model/master/digitial.mp4" type="video/mp4" />
+      </video>
+      <div id="video-overlay" class="absolute inset-0 bg-black/75 opacity-100 transition-opacity duration-1000" aria-hidden="true"></div>
+
+      <!-- Gesture-gated background audio (starts at 0:53 with smooth fade-in on first user interaction) -->
+      <audio id="intro-audio" loop preload="metadata">
+        <source src="https://raw.githubusercontent.com/WarrenRe/Model/master/Digital%20Seer.mp3" type="audio/mpeg" />
+      </audio>
+
+      <div id="menu-step" class="relative z-10 flex flex-col items-center justify-center text-center p-6 max-w-lg transition-all duration-1000 transform">
+        <div class="bg-black/70 backdrop-blur-xl p-8 rounded-3xl neon-border text-center flex flex-col items-center">
+          <p class="text-xs font-bold tracking-widest text-cyan-300 uppercase mb-2">An UrbanMasque Experience</p>
+          <h1 class="text-4xl font-black text-white glow-text uppercase mb-3 tracking-normal">Gaze into the Void</h1>
+          <p class="text-slate-200 text-sm mb-6 leading-relaxed max-w-sm">
+            Select your cosmic profile, then summon a 3D Tarot card in WebXR, XREAL Aura optical AR, or desktop view.
+          </p>
+          <button id="enter-experience-btn" type="button" class="px-10 py-4 rounded-full text-white font-black tracking-widest uppercase neon-button text-sm cursor-pointer">
+            Enter Experience
+          </button>
+          <p class="text-slate-400 text-xs mt-4">Audio &amp; XR start only after you click. Zero tracking. Desktop keyboard shortcuts supported.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Accessible Live Reading Caption Box (for noisy rooms, desktop & screen readers) -->
+    <aside id="sr-live-reading" role="status" aria-live="polite" aria-atomic="true">
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <strong id="sr-card-title" class="text-amber-300 text-xs uppercase tracking-wider">Gaze into the Cosmos</strong>
+        <button id="sr-close-btn" type="button" class="text-slate-400 hover:text-white text-xs px-1" aria-label="Hide caption box">✕</button>
+      </div>
+      <p id="sr-card-body" class="text-slate-100 text-xs"></p>
+    </aside>
+
+    <!-- Accessible Desktop & Quick-Control Companion Bar (W3C XAUR + Ergonomic Recenter) -->
+    <nav id="companion-hud" aria-label="Digital Seer Comfort and Accessibility Controls">
+      <button id="hud-summon-btn" type="button" class="hud-btn hud-btn-primary" disabled title="Select a profile option first (Space)">Summon Card</button>
+      <button id="hud-recenter-btn" type="button" class="hud-btn" title="Recenter spatial panels comfortably in front of you (R)">Recenter</button>
+      <button id="hud-passthrough-btn" type="button" class="hud-btn" aria-pressed="false" title="Toggle AR Passthrough vs 360 Ruins (P)">Passthrough: OFF</button>
+      <button id="hud-optical-btn" type="button" class="hud-btn" aria-pressed="false" title="High-contrast luminous style for XREAL Aura optical AR lenses (O)">Optical AR: OFF</button>
+      <button id="hud-motion-btn" type="button" class="hud-btn" aria-pressed="false" title="Reduce spin and idle sway for motion comfort (M)">Motion: Full</button>
+      <button id="hud-voice-btn" type="button" class="hud-btn" aria-pressed="true" title="Toggle spoken reading audio (V)">Voice: ON</button>
+      <button id="hud-captions-btn" type="button" class="hud-btn" aria-pressed="false" title="Toggle 2D readable caption box (C)">Captions</button>
+    </nav>
+
+    <!-- WebXR Canvas Block -->
+    <script type="module">
+      import 'xrblocks/addons/simulator/SimulatorAddons.js';
+      import * as THREE from 'three';
+      import * as xb from 'xrblocks';
+
+      const IDENTITIES = ['A Person', 'Male', 'Female', 'Non-Binary'];
+      const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
+      const YEARS = Array.from({ length: 2020 - 1940 + 1 }, (_, i) => 1940 + i);
+      const SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+
+      // Security-First: Zero hardcoded client API keys.
+      // Calls Warren's Cloudflare Worker TTS proxy (falls back cleanly to browser voice if offline/capped).
+      const RUNTIME_CONFIG = window.DIGITAL_SEER_CONFIG || {};
+      const TTS_PROXY_URL = RUNTIME_CONFIG.ttsProxyUrl || 'https://digital-seer-tts-proxy.warrencreid.workers.dev';
+      const GEMINI_PROXY_URL = RUNTIME_CONFIG.geminiProxyUrl || '';
+      const ELEVEN_LABS_VOICE_ID = RUNTIME_CONFIG.voiceId || 'Pyh1XXLiZS0Dfustg9ps';
+      const GOOGLE_SANS_FONT = 'https://cdn.jsdelivr.net/gh/alorandi/google-sans-ttf@master/GoogleSans-Regular.ttf';
+
+      const ZODIAC_ELEMENTS = {
+        Aries: 'Fire', Leo: 'Fire', Sagittarius: 'Fire',
+        Taurus: 'Earth', Virgo: 'Earth', Capricorn: 'Earth',
+        Gemini: 'Air', Libra: 'Air', Aquarius: 'Air',
+        Cancer: 'Water', Scorpio: 'Water', Pisces: 'Water'
+      };
+
+      const TAROT_CSV_DATA = `
+Table 1.
+Name of Card,Github URL
+Death,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/death_tarot.glb 
+Judgment,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/judgement_tarot.glb 
+Justice,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/justice_tarot.glb 
+The Lovers,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/lovers_tarot.glb 
+Strength,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/strength_tarot.glb 
+Temperance,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/temperance_tarot.glb 
+The Chariot,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/the_chariot_tarot.glb 
+The Devil,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/the_devil_tarot.glb 
+The Emperor,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/the_emperor_tarot.glb 
+The Empress,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/the_empress_tarot.glb 
+The Fool,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/the_fool_tarot.glb 
+The Hanged Man,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/the_hanged_man_tarot.glb 
+The Hierophant,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/the_heirophant_tarot.glb 
+The Hermit,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/the_hermit_tarot.glb 
+The High Priestess,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/the_high_priestess_tarot.glb 
+The Magician,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/the_magician_tarot.glb 
+The Moon,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/the_moon_tarot.glb 
+The Star,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/the_star_tarot.glb 
+The Sun,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/the_sun_tarot.glb 
+The Tower,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/the_tower_tarot.glb 
+Wheel of Fortune,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/the_wheelof_fortune_tarot.glb 
+The World,https://rawcdn.githack.com/WarrenRe/tarotglb/130ee6e79d607ec934193c3edeb9195f9baaa068/the_world_tarot.glb 
+Ace of Wands,https://rawcdn.githack.com/WarrenRe/tarotglb/6786ff9349b7a4b09dca9257845355aa215246fe/aceof_wands_tarot.glb 
+Eight of Wands,https://rawcdn.githack.com/WarrenRe/tarotglb/6786ff9349b7a4b09dca9257845355aa215246fe/eightof_wands_tarot.glb 
+Five of Wands,https://rawcdn.githack.com/WarrenRe/tarotglb/6786ff9349b7a4b09dca9257845355aa215246fe/fiveof_wands_tarot.glb 
+Four of Wands,https://rawcdn.githack.com/WarrenRe/tarotglb/6786ff9349b7a4b09dca9257845355aa215246fe/fourof_wands_tarot.glb 
+King of Wands,https://rawcdn.githack.com/WarrenRe/tarotglb/6786ff9349b7a4b09dca9257845355aa215246fe/kingof_wands_tarot.glb 
+Knight of Wands,https://rawcdn.githack.com/WarrenRe/tarotglb/6786ff9349b7a4b09dca9257845355aa215246fe/knightof_wands_tarot.glb 
+Nine of Wands,https://rawcdn.githack.com/WarrenRe/tarotglb/6786ff9349b7a4b09dca9257845355aa215246fe/nineof_wands_tarot.glb 
+Page of Wands,https://rawcdn.githack.com/WarrenRe/tarotglb/6786ff9349b7a4b09dca9257845355aa215246fe/pageof_wands_tarot.glb 
+Queen of Wands,https://rawcdn.githack.com/WarrenRe/tarotglb/6786ff9349b7a4b09dca9257845355aa215246fe/queenof_wands_tarot.glb 
+Seven of Wands,https://rawcdn.githack.com/WarrenRe/tarotglb/6786ff9349b7a4b09dca9257845355aa215246fe/sevenof_wands_tarot.glb 
+Six of Wands,https://rawcdn.githack.com/WarrenRe/tarotglb/6786ff9349b7a4b09dca9257845355aa215246fe/sixof_wands_tarot.glb 
+Ten of Wands,https://rawcdn.githack.com/WarrenRe/tarotglb/6786ff9349b7a4b09dca9257845355aa215246fe/tenof_wands_tarot.glb 
+Three of Wands,https://rawcdn.githack.com/WarrenRe/tarotglb/6786ff9349b7a4b09dca9257845355aa215246fe/threeof_wands_tarot.glb 
+Two of Wands,https://rawcdn.githack.com/WarrenRe/tarotglb/6786ff9349b7a4b09dca9257845355aa215246fe/twoof_wands_tarot.glb 
+Ace of Pentacles,https://rawcdn.githack.com/WarrenRe/tarotglb/3017855b59d3db857716ac2c2ebc0cda795f7812/aceof_pentacles_tarot.glb 
+Eight of Pentacles,https://rawcdn.githack.com/WarrenRe/tarotglb/3017855b59d3db857716ac2c2ebc0cda795f7812/eightofpentacles_tarot.glb 
+Five of Pentacles,https://rawcdn.githack.com/WarrenRe/tarotglb/3017855b59d3db857716ac2c2ebc0cda795f7812/fiveof_pentacles_tarot.glb 
+Four of Pentacles,https://rawcdn.githack.com/WarrenRe/tarotglb/3017855b59d3db857716ac2c2ebc0cda795f7812/fourof_pentacles_tarot.glb 
+King of Pentacles,https://rawcdn.githack.com/WarrenRe/tarotglb/3017855b59d3db857716ac2c2ebc0cda795f7812/kingof_pentacles_tarot.glb 
+Knight of Pentacles,https://rawcdn.githack.com/WarrenRe/tarotglb/3017855b59d3db857716ac2c2ebc0cda795f7812/knightof_pentacles_tarot.glb 
+Nine of Pentacles,https://rawcdn.githack.com/WarrenRe/tarotglb/3017855b59d3db857716ac2c2ebc0cda795f7812/nineof_pentacles_tarot.glb 
+Page of Pentacles,https://rawcdn.githack.com/WarrenRe/tarotglb/3017855b59d3db857716ac2c2ebc0cda795f7812/pageof_pentacles_tarot.glb 
+Queen of Pentacles,https://rawcdn.githack.com/WarrenRe/tarotglb/3017855b59d3db857716ac2c2ebc0cda795f7812/queenof_pentacles_tarot.glb 
+Seven of Pentacles,https://rawcdn.githack.com/WarrenRe/tarotglb/3017855b59d3db857716ac2c2ebc0cda795f7812/sevenof_pentacles_tarot.glb 
+Six of Pentacles,https://rawcdn.githack.com/WarrenRe/tarotglb/3017855b59d3db857716ac2c2ebc0cda795f7812/sixof_pentacles_tarot.glb 
+Ten of Pentacles,https://rawcdn.githack.com/WarrenRe/tarotglb/3017855b59d3db857716ac2c2ebc0cda795f7812/tenof_pentacles_tarot.glb 
+Three of Pentacles,https://rawcdn.githack.com/WarrenRe/tarotglb/3017855b59d3db857716ac2c2ebc0cda795f7812/threeof_pentacles_tarot.glb 
+Two of Pentacles,https://rawcdn.githack.com/WarrenRe/tarotglb/3017855b59d3db857716ac2c2ebc0cda795f7812/twoof_pentacles_tarot.glb 
+Ace of Swords,https://rawcdn.githack.com/WarrenRe/tarotglb/c73f16ae67b426f9f47fb7e64c7f55a37abc8b8f/aceof_swords_tarot.glb 
+Eight of Swords,https://rawcdn.githack.com/WarrenRe/tarotglb/c73f16ae67b426f9f47fb7e64c7f55a37abc8b8f/eightof_swords_tarot.glb 
+Five of Swords,https://rawcdn.githack.com/WarrenRe/tarotglb/c73f16ae67b426f9f47fb7e64c7f55a37abc8b8f/fiveof_swords_tarot.glb 
+Four of Swords,https://rawcdn.githack.com/WarrenRe/tarotglb/c73f16ae67b426f9f47fb7e64c7f55a37abc8b8f/fourof_swords_tarot.glb 
+King of Swords,https://rawcdn.githack.com/WarrenRe/tarotglb/c73f16ae67b426f9f47fb7e64c7f55a37abc8b8f/kingof_swords_tarot.glb 
+Knight of Swords,https://rawcdn.githack.com/WarrenRe/tarotglb/c73f16ae67b426f9f47fb7e64c7f55a37abc8b8f/knightof_swords_tarot.glb 
+Nine of Swords,https://rawcdn.githack.com/WarrenRe/tarotglb/c73f16ae67b426f9f47fb7e64c7f55a37abc8b8f/nineof_swords_tarot.glb 
+Page of Swords,https://rawcdn.githack.com/WarrenRe/tarotglb/c73f16ae67b426f9f47fb7e64c7f55a37abc8b8f/pageof_swords_tarot.glb 
+Queen of Swords,https://rawcdn.githack.com/WarrenRe/tarotglb/c73f16ae67b426f9f47fb7e64c7f55a37abc8b8f/queenof_swords_tarot.glb 
+Seven of Swords,https://rawcdn.githack.com/WarrenRe/tarotglb/c73f16ae67b426f9f47fb7e64c7f55a37abc8b8f/sevenof_swords_tarot.glb 
+Six of Swords,https://rawcdn.githack.com/WarrenRe/tarotglb/c73f16ae67b426f9f47fb7e64c7f55a37abc8b8f/sixof_swords_tarot.glb 
+Ten of Swords,https://rawcdn.githack.com/WarrenRe/tarotglb/c73f16ae67b426f9f47fb7e64c7f55a37abc8b8f/tenof_swords_tarot.glb 
+Three of Swords,https://rawcdn.githack.com/WarrenRe/tarotglb/c73f16ae67b426f9f47fb7e64c7f55a37abc8b8f/threeof_swords_tarot.glb 
+Two of Swords,https://rawcdn.githack.com/WarrenRe/tarotglb/c73f16ae67b426f9f47fb7e64c7f55a37abc8b8f/twoofswords_tarot.glb 
+Ace of Cups,https://rawcdn.githack.com/WarrenRe/tarotglb/eec554f132dc3436a7e9c3bc626d788c52ecde9e/aceof_cups_tarot.glb 
+Eight of Cups,https://rawcdn.githack.com/WarrenRe/tarotglb/eec554f132dc3436a7e9c3bc626d788c52ecde9e/eightof_cups_tarot.glb 
+Five of Cups,https://rawcdn.githack.com/WarrenRe/tarotglb/eec554f132dc3436a7e9c3bc626d788c52ecde9e/fiveof_cups_tarot.glb 
+Four of Cups,https://rawcdn.githack.com/WarrenRe/tarotglb/eec554f132dc3436a7e9c3bc626d788c52ecde9e/fourof_cups_tarot.glb 
+King of Cups,https://rawcdn.githack.com/WarrenRe/tarotglb/eec554f132dc3436a7e9c3bc626d788c52ecde9e/kingof_cups_tarot.glb 
+Knight of Cups,https://rawcdn.githack.com/WarrenRe/tarotglb/eec554f132dc3436a7e9c3bc626d788c52ecde9e/knightof_cups_tarot.glb 
+Nine of Cups,https://rawcdn.githack.com/WarrenRe/tarotglb/eec554f132dc3436a7e9c3bc626d788c52ecde9e/nineof_cups_tarot.glb 
+Page of Cups,https://rawcdn.githack.com/WarrenRe/tarotglb/eec554f132dc3436a7e9c3bc626d788c52ecde9e/pageof_cups_tarot.glb 
+Queen of Cups,https://rawcdn.githack.com/WarrenRe/tarotglb/eec554f132dc3436a7e9c3bc626d788c52ecde9e/queenof_cups_tarot.glb 
+Seven of Cups,https://rawcdn.githack.com/WarrenRe/tarotglb/eec554f132dc3436a7e9c3bc626d788c52ecde9e/sevenof_cups_tarot.glb 
+Six of Cups,https://rawcdn.githack.com/WarrenRe/tarotglb/eec554f132dc3436a7e9c3bc626d788c52ecde9e/sixof_cups_tarot.glb 
+Ten of Cups,https://rawcdn.githack.com/WarrenRe/tarotglb/eec554f132dc3436a7e9c3bc626d788c52ecde9e/tenof_cups_tarot.glb 
+Three of Cups,https://rawcdn.githack.com/WarrenRe/tarotglb/eec554f132dc3436a7e9c3bc626d788c52ecde9e/threeof_cups_tarot.glb 
+Two of Cups,https://rawcdn.githack.com/WarrenRe/tarotglb/eec554f132dc3436a7e9c3bc626d788c52ecde9e/twoof_cups_tarot.glb 
+
+Table 2.
+Tarot Cards and their Interpretations 
+Name of Card,Card Interpretation
+The Fool,"Represents starting something new, taking risks, and being open to exciting adventures. It symbolizes being brave and trusting in the path ahead, even if it's uncertain."
+The Magician,"Represents power, the ability to make things happen, and using your skills and resources to bring about positive changes. It symbolizes your ability to manifest your desires and make things happen."
+The High Priestess,"Embraces intuitive insights, deep wisdom, and uncovering secrets. She symbolizes trusting inner guidance, accessing hidden knowledge, and embracing the power of intuition for greater understanding and spiritual growth."
+The Empress,"Symbolizes nurturing, growth, and creativity. She represents the motherly and nurturing aspects of life, abundance, and the power of creation. She signifies fertility, compassion, and the ability to bring ideas and projects to life."
+The Emperor,"Symbolizes authority, structure, and taking charge. He represents the ability to assert control over one's life, establish boundaries, and embrace responsibility. He embodies discipline, leadership, and the power to create order and stability."
+The Hierophant,"Represents wisdom, tradition, and seeking guidance from established systems. He symbolizes spirituality, religious beliefs, and the importance of following established rituals and teachings. He embodies the role of a mentor, offering wisdom and guidance based on established principles and values."
+The Lovers,"Symbolize love, relationships, and making choices. It represents partnerships, harmony, and the importance of finding balance in matters of the heart. It signifies the power of connection, making decisions based on love, and finding harmony in relationships."
+The Chariot,"Symbolizes taking charge of one's life, moving ahead with confidence, and achieving success through determination. It represents the power of will, staying focused on goals, and overcoming obstacles with perseverance. It reminds us to steer our lives in the direction we desire, guided by our inner strength."
+Strength,"Symbolizes overcoming challenges, controlling emotions, and finding inner balance. It represents inner strength, resilience, and the ability to face difficulties with courage. Strength reminds us to stay calm in tough times, trust our abilities, and maintain a harmonious approach to navigate life's ups and downs."
+The Hermit,"Represents a time of introspection and spiritual growth, where solitude and inner contemplation lead to profound insights and self-discovery. The Hermit reminds us to embrace solitude as an opportunity for personal transformation and deepening our understanding of ourselves."
+Wheel of Fortune,"Serves as a reminder to embrace the fluctuations and uncertainties, understanding that each turn of the wheel brings new possibilities and lessons. Adaptability and open-mindedness are keys to navigating life's unpredictable journey."
+Justice,"Represents fairness, balance, and making ethical choices. It reminds us to seek truth, act with integrity, and uphold fairness in our actions and decisions."
+The Hanged Man,"Signifies the importance of patience, letting go of control, and embracing new perspectives. It encourages us to approach situations from a different angle, fostering personal growth and deeper understanding."
+Death,"Represents change, closure, and fresh starts. It doesn't always mean literal death, but the end of a chapter or transformational phase in life."
+Temperance,"Symbolizes balance, moderation, and inner peace. It teaches the importance of finding harmony, integrating opposites, and maintaining a calm and centered state of being."
+The Devil,"Signifies temptation, unhealthy attachments, and negative patterns. It warns against being trapped by addictions, limiting beliefs, or harmful influences, urging us to break free and reclaim our personal power."
+The Tower,"Signifies sudden change, upheaval, and transformation as old structures crumble, paving the way for growth and renewal."
+The Star,"Symbolizes hope, inspiration, and healing, bringing a renewed sense of optimism and guidance to fulfill dreams and connect with spirituality."
+The Moon,"Encourages trust in intuition, navigating uncertainty, and exploring the subconscious realms for deeper understanding."
+The Sun,"Represents joy, vitality, and success, bringing happiness, abundance, and confidence to achieve personal goals."
+Judgment,"Signifies a time of self-evaluation, rebirth, and awakening, prompting reflection and important life decisions."
+The World,"Symbolizes accomplishment, integration, and harmony, marking the attainment of significant milestones and a sense of fulfillment within oneself and the world."
+Ace of Cups,"Represents emotional fulfillment, compassion, and new or deepening relationships."
+Two of Cups,"Signifies mutual love, emotional support, and harmonious connections."
+Three of Cups,"Represents joyful occasions, social connections, and shared happiness."
+Four of Cups,"Indicates introspection, evaluating emotions, and finding contentment within."
+Five of Cups,"Reflects mourning, regret, and the need for healing and resilience."
+Six of Cups,"Symbolizes nostalgia, fond memories, and acts of kindness."
+Seven of Cups,Represents numerous options and the need for discernment.
+Eight of Cups,"Represents personal growth, letting go, and embarking on a journey."
+Nine of Cups,"Represents emotional well-being, fulfillment, and wishes coming true."
+Ten of Cups,"Signifies harmonious relationships, deep fulfillment, and a loving environment."
+Page of Cups,"Represents emotional growth, curiosity, and loving messages."
+Knight of Cups,"Represents romantic pursuits, following your heart, and emotional expression."
+Queen of Cups,"Represents intuition, empathy, nurturing, and emotional healing."
+King of Cups,"Represents emotional balance, compassion, and guidance for others."
+Ace of Wands,"Symbolizes new ideas, passion, and seizing opportunities."
+Two of Wands,"Represents decision-making, personal power, and self-discovery."
+Three of Wands,"Symbolizes the realization of your dreams, personal growth, and the promising potential for success and recognition."
+Four of Wands,"Represents joyous events, stability, and accomplishment."
+Five of Wands,"Symbolizes competition, conflict, and challenges."
+Six of Wands,"Signifies achievements, recognition, and inspiration."
+Seven of Wands,Represents overcoming challenges and asserting oneself.
+Eight of Wands,"Signifies accelerated plans, quick communication, and growth."
+Nine of Wands,"Represents resilience, determination, and perseverance."
+Ten of Wands,"Represents the weight of a heavy burden, and the perseverance required to overcome obstacles."
+Page of Wands,"Signifies youthful energy, exploration, and creativity."
+Knight of Wands,"Represents boldness, passion, and pursuing goals."
+Queen of Wands,"Symbolizes influence, assertiveness, and inspiration."
+King of Wands,"Signifies leadership, ambition, and manifestation."
+Ace of Swords,"Represents clear thinking, new ideas, and mental power."
+Two of Swords,Signifies weighing options and finding balance.
+Three of Swords,"Symbolizes grief, healing, and self-compassion."
+Four of Swords,"Signifies rest, reflection, and finding peace."
+Five of Swords,"Represents discord, choosing battles, and seeking resolution."
+Six of Swords,"Signifies transition, leaving difficulties behind, and finding stability."
+Seven of Swords,"Symbolizes caution, awareness, and independence."
+Eight of Swords,"Signifies feeling stuck, breaking free, and inner strength."
+Nine of Swords,"Represents anxiety, worry, and seeking solace."
+Ten of Swords,Symbolizes acceptance of endings and embracing new beginnings.
+Page of Swords,"Signifies curiosity, thirst for knowledge, and the emergence of new ideas."
+Knight of Swords,"Signifies a determined and focused approach, pursuing goals with confidence and fearlessness."
+Queen of Swords,"Signifies a sharp and perceptive mind, clear communication, and the ability to make rational decisions."
+King of Swords,"Signifies a wise and fair-minded leader, with intellectual prowess, and the ability to make sound judgments."
+Ace of Pentacles,"Signifies the potential for financial gain, new beginnings in career or business ventures, and the manifestation of material goals."
+Two of Pentacles,"Signifies finding balance, managing priorities, and adapting to changes."
+Three of Pentacles,"Signifies collaboration, teamwork, and working towards a common goal."
+Four of Pentacles,"Signifies the need for financial stability, managing resources wisely, and establishing a secure foundation."
+Five of Pentacles,"Signifies a period of financial hardship, feeling excluded, or experiencing loss."
+Six of Pentacles,"Signifies a balanced exchange of resources, acts of generosity, and sharing abundance with others."
+Seven of Pentacles,"Signifies patience, nurturing growth, and trusting the process."
+Eight of Pentacles,"Signifies hard work, dedication, and commitment to honing skills."
+Nine of Pentacles,"Signifies financial independence, enjoying material comforts, and a sense of accomplishment."
+Ten of Pentacles,"Represents financial security, a thriving family, and the preservation of family values and traditions."
+Page of Pentacles,"Signifies a new phase of growth, learning opportunities, and the potential for success in practical matters."
+Knight of Pentacles,"Signifies dependable and methodical energy, taking practical action towards goals, and showing dedication to tasks."
+Queen of Pentacles,"Signifies a strong connection to nature, nurturing qualities, and creating a secure and abundant environment."
+King of Pentacles,"It signifies a strong and influential presence, financial prosperity, and the ability to manifest material goals with stability and practicality."
+`;
+
+      // Lightweight procedural Web Audio feedback (zero external downloads, gesture-unlocked)
+      class SpatialAudioCues {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+        playTone(freq, duration = 0.08, type = 'sine', peakGain = 0.06, endFreq = null) {
+          if (this.muted) return;
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(peakGain, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.01);
+        }
+        tick() { this.playTone(620, 0.055, 'triangle', 0.045, 760); }
+        unlock() { this.playTone(523.25, 0.16, 'sine', 0.06, 783.99); }
+        summon() {
+          this.playTone(293.66, 0.28, 'sine', 0.06, 587.33);
+          setTimeout(() => this.playTone(440, 0.35, 'triangle', 0.045, 880), 90);
+        }
+        reveal() { this.playTone(659.25, 0.25, 'sine', 0.055, 987.77); }
+      }
+
+      class DigitalSeer extends xb.Script {
+        constructor() {
+          super();
+          this.tarotCards = [];
+          this.tarotInterpretations = {};
+          this.isPulling = false;
+          this.hasToggledProfile = false;
+          this.passthroughEnabled = false;
+          this.opticalArMode = false; // High-contrast mode for XREAL Aura optical lenses
+          this.reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          this.voiceEnabled = true;
+
+          // Astrological profile indices
+          this.identityIdx = 0;
+          this.monthIdx = 0;
+          this.dayIdx = 0;
+          this.yearIdx = 40; // 1980
+          this.signIdx = 0;
+
+          // Root stage group allows clean one-tap Recenter View
+          this.stageRoot = new THREE.Group();
+          this.leftPanel = null;
+          this.rightPanel = null;
+          this.summonPanel = null;
+          this.orbiterPanel = null;
+          this.summonBtn = null;
+          this.passthroughBtn = null;
+          this.opticalBtn = null;
+          this.motionBtn = null;
+          this.recenterBtn = null;
+          this.portraitVideo = null;
+          this.portraitVideoMesh = null;
+          this.currentCardViewer = null;
+          this.panoSphere = null;
+          this.panoMaterial = null;
+          this.audioCues = new SpatialAudioCues();
+
+          this.animationState = {
+            active: false,
+            startTime: 0,
+            duration: 4.4,
+            startZ: -2.5,
+            endZ: -1.45, // Comfort zone: 1.45m (within 1.2m-2.5m guideline)
+            startScale: 0.05,
+            endScale: 0.48,
+            startRotY: -Math.PI * 4,
+            endRotY: Math.PI
+          };
+
+          this.parseCSVDatabase();
+        }
+
+        parseCSVDatabase() {
+          const lines = TAROT_CSV_DATA.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+          let inTable1 = false;
+          let inTable2 = false;
+
+          lines.forEach(line => {
+            if (line.startsWith('Table 1.')) {
+              inTable1 = true;
+              inTable2 = false;
+              return;
+            }
+            if (line.startsWith('Table 2.')) {
+              inTable1 = false;
+              inTable2 = true;
+              return;
+            }
+
+            if (inTable1 && line.includes(',')) {
+              const parts = line.split(',');
+              if (parts.length >= 2 && parts[0].trim() !== 'Name of Card') {
+                this.tarotCards.push({
+                  name: parts[0].trim(),
+                  url: parts[1].trim()
+                });
+              }
+            } else if (inTable2 && line.includes(',')) {
+              const parts = line.split(',');
+              const cardName = parts[0].trim();
+              if (cardName !== 'Name of Card') {
+                const interpretation = parts.slice(1).join(',').trim().replace(/^"|"$/g, '');
+                this.tarotInterpretations[cardName] = interpretation;
+              }
+            }
+          });
+          console.log(`Digital Seer: Parsed ${this.tarotCards.length} tarot cards.`);
+        }
+
+        async init() {
+          this.ai = xb.core.ai;
+          this.add(this.stageRoot);
+
+          xb.core.renderer.setClearColor(0x000000, 1.0);
+
+          // 360-degree inward cyberpunk ruins sphere
+          const sphereGeo = new THREE.SphereGeometry(450, 60, 40);
+          sphereGeo.scale(-1, 1, 1);
+          this.panoMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 1.0 });
+          this.panoSphere = new THREE.Mesh(sphereGeo, this.panoMaterial);
+          this.panoSphere.position.set(0, 0, 0);
+          this.add(this.panoSphere);
+
+          const texLoader = new THREE.TextureLoader();
+          texLoader.crossOrigin = 'anonymous';
+          texLoader.load(
+            'https://raw.githubusercontent.com/WarrenRe/Model/master/Neon%20Jungle%20Cyberpunk%20Ruins_pano.png',
+            (texture) => {
+              texture.colorSpace = THREE.SRGBColorSpace;
+              this.panoMaterial.map = texture;
+              this.panoMaterial.needsUpdate = true;
+            },
+            undefined,
+            (err) => console.warn('Panorama background load fallback:', err)
+          );
+
+          this.updateEnvironmentBackground();
+
+          // Balanced lighting with crisp rim light so 3D cards pop off dark or optical backgrounds
+          const hemiLight = new THREE.HemisphereLight(0xffffff, 0x111122, 3.2);
+          this.add(hemiLight);
+
+          const dirLight = new THREE.DirectionalLight(0xffe6aa, 2.8);
+          dirLight.position.set(2, 5, 2);
+          this.add(dirLight);
+
+          const rimLight = new THREE.DirectionalLight(0x00f0ff, 1.4);
+          rimLight.position.set(-2.5, 2.5, -2.5);
+          this.add(rimLight);
+
+          xb.core.input.addReticles();
+
+          this.createCosmicVideoPortrait();
+          this.createProfilePanel();
+          this.createReadingPanel();
+          this.createSummonPanel();
+          this.createComfortOrbiter();
+          this.bindCompanionControls();
+
+          const resumeVideo = () => {
+            if (this.portraitVideo && this.portraitVideo.paused) {
+              this.portraitVideo.play().catch(() => {});
+            }
+          };
+          window.addEventListener('click', resumeVideo);
+          window.addEventListener('touchstart', resumeVideo);
+        }
+
+        getPanelBackdrop() {
+          // XREAL Aura Optical AR: black = transparent, so use crisp dark-transparent with bright edges;
+          // Passthrough / 360 Ruins: subtle frosted dark card improves contrast over busy rooms.
+          return this.opticalArMode ? '#00000000' : '#0b0f1acc';
+        }
+
+        applyPanelVisualTheme() {
+          const bg = this.getPanelBackdrop();
+          [this.leftPanel, this.rightPanel, this.summonPanel, this.orbiterPanel].forEach(panel => {
+            if (!panel) return;
+            panel.backgroundColor = bg;
+            if (typeof panel.setBackgroundColor === 'function') {
+              panel.setBackgroundColor(bg);
+            }
+            panel.updateLayouts();
+          });
+          this.syncCompanionHud();
+        }
+
+        updateEnvironmentBackground() {
+          if (this.passthroughEnabled) {
+            xb.core.renderer.setClearColor(0x000000, 0.0);
+            if (xb.core.scene) xb.core.scene.background = null;
+            if (this.panoSphere) this.panoSphere.visible = false;
+          } else {
+            xb.core.renderer.setClearColor(0x000000, 1.0);
+            if (xb.core.scene) xb.core.scene.background = new THREE.Color(0x000000);
+            if (this.panoSphere) this.panoSphere.visible = true;
+          }
+        }
+
+        togglePassthrough() {
+          this.audioCues.tick();
+          this.passthroughEnabled = !this.passthroughEnabled;
+          this.updateEnvironmentBackground();
+          if (this.passthroughBtn) {
+            const label = this.passthroughEnabled ? 'ON' : 'OFF';
+            const bg = this.passthroughEnabled ? '#00f0ff' : '#1b2236';
+            const fg = this.passthroughEnabled ? '#050812' : '#cbd5e1';
+            this.passthroughBtn.text = label;
+            this.passthroughBtn.backgroundColor = bg;
+            this.passthroughBtn.fontColor = fg;
+            if (typeof this.passthroughBtn.setText === 'function') this.passthroughBtn.setText(label);
+            if (typeof this.passthroughBtn.setBackgroundColor === 'function') this.passthroughBtn.setBackgroundColor(bg);
+            if (typeof this.passthroughBtn.setFontColor === 'function') this.passthroughBtn.setFontColor(fg);
+          }
+          if (this.leftPanel) this.leftPanel.updateLayouts();
+          this.syncCompanionHud();
+        }
+
+        toggleOpticalArMode() {
+          this.audioCues.tick();
+          this.opticalArMode = !this.opticalArMode;
+          if (this.opticalArMode && !this.passthroughEnabled) {
+            this.passthroughEnabled = true;
+            this.updateEnvironmentBackground();
+          }
+          if (this.opticalBtn) {
+            const label = this.opticalArMode ? 'Aura AR: ON' : 'Aura AR: OFF';
+            const bg = this.opticalArMode ? '#ffd700' : '#1b2236';
+            const fg = this.opticalArMode ? '#050812' : '#e2f8ff';
+            if (typeof this.opticalBtn.setText === 'function') this.opticalBtn.setText(label);
+            if (typeof this.opticalBtn.setBackgroundColor === 'function') this.opticalBtn.setBackgroundColor(bg);
+            if (typeof this.opticalBtn.setFontColor === 'function') this.opticalBtn.setFontColor(fg);
+          }
+          this.applyPanelVisualTheme();
+        }
+
+        toggleReducedMotion() {
+          this.audioCues.tick();
+          this.reducedMotion = !this.reducedMotion;
+          if (this.motionBtn) {
+            const label = this.reducedMotion ? 'Motion: Calm' : 'Motion: Full';
+            const bg = this.reducedMotion ? '#00f0ff' : '#1b2236';
+            const fg = this.reducedMotion ? '#050812' : '#e2f8ff';
+            if (typeof this.motionBtn.setText === 'function') this.motionBtn.setText(label);
+            if (typeof this.motionBtn.setBackgroundColor === 'function') this.motionBtn.setBackgroundColor(bg);
+            if (typeof this.motionBtn.setFontColor === 'function') this.motionBtn.setFontColor(fg);
+          }
+          if (this.orbiterPanel) this.orbiterPanel.updateLayouts();
+          this.syncCompanionHud();
+        }
+
+        toggleVoice() {
+          this.voiceEnabled = !this.voiceEnabled;
+          this.audioCues.muted = !this.voiceEnabled;
+          if (!this.voiceEnabled && 'speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
+          this.syncCompanionHud();
+        }
+
+        recenterStage() {
+          this.audioCues.tick();
+          const cam = xb.core && xb.core.camera;
+          if (!cam) return;
+          const camPos = new THREE.Vector3();
+          const camQuat = new THREE.Quaternion();
+          cam.getWorldPosition(camPos);
+          cam.getWorldQuaternion(camQuat);
+
+          // Align stage yaw to user's forward gaze while keeping upright horizon (zero roll/pitch nausea)
+          const euler = new THREE.Euler().setFromQuaternion(camQuat, 'YXZ');
+          this.stageRoot.rotation.set(0, euler.y, 0);
+          // Match eye height with comfortable slight downward gaze (~0.1m below eye level)
+          const yOffset = Math.max(-0.4, Math.min(0.6, camPos.y - 1.45));
+          this.stageRoot.position.set(camPos.x, yOffset, camPos.z);
+        }
+
+        createCosmicVideoPortrait() {
+          this.portraitVideo = document.getElementById('intro-video');
+          if (!this.portraitVideo) {
+            this.portraitVideo = document.createElement('video');
+            this.portraitVideo.src = 'https://raw.githubusercontent.com/WarrenRe/Model/master/digitial.mp4';
+            this.portraitVideo.loop = true;
+            this.portraitVideo.muted = true;
+            this.portraitVideo.playsInline = true;
+            this.portraitVideo.setAttribute('webkit-playsinline', 'true');
+          }
+          this.portraitVideo.crossOrigin = 'anonymous';
+          this.portraitVideo.playbackRate = 1.0;
+          this.portraitVideo.play().catch(() => {});
+
+          const videoTexture = new THREE.VideoTexture(this.portraitVideo);
+          videoTexture.colorSpace = THREE.SRGBColorSpace;
+
+          const videoMat = new THREE.MeshBasicMaterial({
+            map: videoTexture,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.85
+          });
+
+          const videoGeo = new THREE.PlaneGeometry(1.44, 2.5);
+          this.portraitVideoMesh = new THREE.Mesh(videoGeo, videoMat);
+          this.portraitVideoMesh.position.set(0, 1.38, -1.62);
+          this.portraitVideoMesh.scale.setScalar(0.5);
+          this.stageRoot.add(this.portraitVideoMesh);
+        }
+
+        createProfilePanel() {
+          // Ergonomic curved left spatial panel inside 1.45-1.65m comfort cone
+          this.leftPanel = new xb.SpatialPanel({
+            width: 1.35,
+            height: 1.65,
+            backgroundColor: this.getPanelBackdrop(),
+            showEdge: true
+          });
+          this.leftPanel.position.set(-1.16, 1.36, -1.52);
+          this.leftPanel.rotation.set(0, Math.PI / 5.5, 0);
+          this.stageRoot.add(this.leftPanel);
+
+          const grid = this.leftPanel.addGrid();
+
+          grid.addRow({ weight: 0.12 }).addText({
+            text: 'Cosmic Profile',
+            font: GOOGLE_SANS_FONT,
+            fontSize: 0.105,
+            fontColor: '#00f0ff'
+          });
+
+          const toggleRow = grid.addRow({ weight: 0.14 });
+          toggleRow.addCol({ weight: 0.5 }).addText({
+            text: 'Passthrough',
+            font: GOOGLE_SANS_FONT,
+            fontSize: 0.105,
+            anchorX: 'left',
+            fontColor: '#00f0ff'
+          });
+
+          this.passthroughBtn = toggleRow.addCol({ weight: 0.5 }).addTextButton({
+            text: 'OFF',
+            fontSize: 0.34,
+            backgroundColor: '#1b2236',
+            fontColor: '#cbd5e1'
+          });
+          this.passthroughBtn.onTriggered = () => this.togglePassthrough();
+
+          grid.addRow({ weight: 0.04 });
+
+          this.createStepperRow(grid, 0.14, 'Identity',
+            () => IDENTITIES[this.identityIdx],
+            () => { this.identityIdx = (this.identityIdx - 1 + IDENTITIES.length) % IDENTITIES.length; },
+            () => { this.identityIdx = (this.identityIdx + 1) % IDENTITIES.length; }
+          );
+          this.createStepperRow(grid, 0.14, 'Birth Month',
+            () => MONTHS[this.monthIdx],
+            () => { this.monthIdx = (this.monthIdx - 1 + MONTHS.length) % MONTHS.length; },
+            () => { this.monthIdx = (this.monthIdx + 1) % MONTHS.length; }
+          );
+          this.createStepperRow(grid, 0.14, 'Birth Day',
+            () => String(DAYS[this.dayIdx]),
+            () => { this.dayIdx = (this.dayIdx - 1 + DAYS.length) % DAYS.length; },
+            () => { this.dayIdx = (this.dayIdx + 1) % DAYS.length; }
+          );
+          this.createStepperRow(grid, 0.14, 'Birth Year',
+            () => String(YEARS[this.yearIdx]),
+            () => { this.yearIdx = (this.yearIdx - 1 + YEARS.length) % YEARS.length; },
+            () => { this.yearIdx = (this.yearIdx + 1) % YEARS.length; }
+          );
+          this.createStepperRow(grid, 0.14, 'Zodiac Sign',
+            () => SIGNS[this.signIdx],
+            () => { this.signIdx = (this.signIdx - 1 + SIGNS.length) % SIGNS.length; },
+            () => { this.signIdx = (this.signIdx + 1) % SIGNS.length; }
+          );
+
+          this.leftPanel.updateLayouts();
+        }
+
+        createStepperRow(grid, weight, labelText, getValueFn, onPrevFn, onNextFn) {
+          const row = grid.addRow({ weight: weight });
+
+          row.addCol({ weight: 0.36 }).addText({
+            text: labelText,
+            font: GOOGLE_SANS_FONT,
+            fontSize: 0.105,
+            anchorX: 'left',
+            fontColor: '#00f0ff'
+          });
+
+          // Generous hitbox arrow buttons with high-contrast magenta accent
+          const prevBtn = row.addCol({ weight: 0.16 }).addIconButton({
+            text: 'arrow_left',
+            fontSize: 0.62,
+            backgroundColor: '#221042',
+            fontColor: '#ff2a95'
+          });
+
+          const displayVal = row.addCol({ weight: 0.32 }).addText({
+            text: getValueFn(),
+            font: GOOGLE_SANS_FONT,
+            fontSize: 0.105,
+            fontColor: '#ffffff'
+          });
+
+          const nextBtn = row.addCol({ weight: 0.16 }).addIconButton({
+            text: 'arrow_right',
+            fontSize: 0.62,
+            backgroundColor: '#221042',
+            fontColor: '#ff2a95'
+          });
+
+          prevBtn.onTriggered = () => {
+            this.audioCues.tick();
+            onPrevFn();
+            displayVal.setText(getValueFn());
+            this.handleProfileInteraction();
+          };
+          nextBtn.onTriggered = () => {
+            this.audioCues.tick();
+            onNextFn();
+            displayVal.setText(getValueFn());
+            this.handleProfileInteraction();
+          };
+        }
+
+        createReadingPanel() {
+          this.rightPanel = new xb.SpatialPanel({
+            width: 1.35,
+            height: 1.55,
+            backgroundColor: this.getPanelBackdrop(),
+            showEdge: true
+          });
+          this.rightPanel.position.set(1.16, 1.36, -1.52);
+          this.rightPanel.rotation.set(0, -Math.PI / 5.5, 0);
+          this.stageRoot.add(this.rightPanel);
+
+          this.rightGrid = this.rightPanel.addGrid();
+
+          this.cardTitleText = this.rightGrid.addRow({ weight: 0.15 }).addText({
+            text: 'Gaze into the Cosmos',
+            font: GOOGLE_SANS_FONT,
+            fontSize: 0.11,
+            fontColor: '#ffd700'
+          });
+
+          this.readingText = new xb.ScrollingTroikaTextView({
+            text: 'Adjust any coordinate on Cosmic Profile (left) to unlock Summon Tarot Card below. Press R or tap Recenter anytime to realign your view.',
+            font: GOOGLE_SANS_FONT,
+            fontSize: 0.058,
+            textAlign: 'left'
+          });
+
+          this.rightGrid.addRow({ weight: 0.85 }).add(this.readingText);
+          this.rightPanel.updateLayouts();
+        }
+
+        createSummonPanel() {
+          // Raised slightly into natural downward gaze (0.86m) to reduce neck tilt
+          this.summonPanel = new xb.SpatialPanel({
+            width: 0.78,
+            height: 0.24,
+            backgroundColor: this.getPanelBackdrop(),
+            showEdge: true
+          });
+          this.summonPanel.position.set(0, 0.86, -1.22);
+          this.summonPanel.rotation.set(-Math.PI / 10, 0, 0);
+          this.stageRoot.add(this.summonPanel);
+
+          const summonGrid = this.summonPanel.addGrid();
+          const btnRow = summonGrid.addRow({ weight: 1.0 });
+
+          // Legible locked state (higher contrast than #666666 for optical AR readability)
+          this.summonBtn = btnRow.addTextButton({
+            text: 'Summon Tarot Card',
+            fontColor: '#a8b2c8',
+            backgroundColor: '#181e2e',
+            fontSize: 0.34
+          });
+
+          this.summonBtn.onTriggered = () => {
+            if (this.hasToggledProfile && !this.isPulling) {
+              this.drawCard();
+            } else if (!this.hasToggledProfile) {
+              this.audioCues.tick();
+              this.setReadingOutput('Profile Locked', 'Adjust at least one Cosmic Profile selector on the left to awaken the Tarot deck.');
+            }
+          };
+
+          this.summonPanel.updateLayouts();
+        }
+
+        createComfortOrbiter() {
+          // Android XR Orbiter Pattern: compact comfort strip beneath Summon Panel
+          this.orbiterPanel = new xb.SpatialPanel({
+            width: 0.96,
+            height: 0.14,
+            backgroundColor: this.getPanelBackdrop(),
+            showEdge: true
+          });
+          this.orbiterPanel.position.set(0, 0.64, -1.18);
+          this.orbiterPanel.rotation.set(-Math.PI / 8, 0, 0);
+          this.stageRoot.add(this.orbiterPanel);
+
+          const grid = this.orbiterPanel.addGrid();
+          const row = grid.addRow({ weight: 1.0 });
+
+          this.recenterBtn = row.addCol({ weight: 0.33 }).addTextButton({
+            text: 'Recenter',
+            fontSize: 0.28,
+            backgroundColor: '#1b2236',
+            fontColor: '#00f0ff'
+          });
+          this.recenterBtn.onTriggered = () => this.recenterStage();
+
+          this.opticalBtn = row.addCol({ weight: 0.34 }).addTextButton({
+            text: 'Aura AR: OFF',
+            fontSize: 0.26,
+            backgroundColor: '#1b2236',
+            fontColor: '#e2f8ff'
+          });
+          this.opticalBtn.onTriggered = () => this.toggleOpticalArMode();
+
+          this.motionBtn = row.addCol({ weight: 0.33 }).addTextButton({
+            text: this.reducedMotion ? 'Motion: Calm' : 'Motion: Full',
+            fontSize: 0.26,
+            backgroundColor: this.reducedMotion ? '#00f0ff' : '#1b2236',
+            fontColor: this.reducedMotion ? '#050812' : '#e2f8ff'
+          });
+          this.motionBtn.onTriggered = () => this.toggleReducedMotion();
+
+          this.orbiterPanel.updateLayouts();
+        }
+
+        bindCompanionControls() {
+          const hud = document.getElementById('companion-hud');
+          if (hud) hud.style.display = 'flex';
+
+          const summonBtn = document.getElementById('hud-summon-btn');
+          const recenterBtn = document.getElementById('hud-recenter-btn');
+          const passBtn = document.getElementById('hud-passthrough-btn');
+          const optBtn = document.getElementById('hud-optical-btn');
+          const motBtn = document.getElementById('hud-motion-btn');
+          const voiceBtn = document.getElementById('hud-voice-btn');
+          const capBtn = document.getElementById('hud-captions-btn');
+          const srBox = document.getElementById('sr-live-reading');
+          const srClose = document.getElementById('sr-close-btn');
+
+          if (summonBtn) summonBtn.addEventListener('click', () => {
+            if (!this.hasToggledProfile) this.handleProfileInteraction();
+            if (!this.isPulling) this.drawCard();
+          });
+          if (recenterBtn) recenterBtn.addEventListener('click', () => this.recenterStage());
+          if (passBtn) passBtn.addEventListener('click', () => this.togglePassthrough());
+          if (optBtn) optBtn.addEventListener('click', () => this.toggleOpticalArMode());
+          if (motBtn) motBtn.addEventListener('click', () => this.toggleReducedMotion());
+          if (voiceBtn) voiceBtn.addEventListener('click', () => this.toggleVoice());
+          if (capBtn && srBox) capBtn.addEventListener('click', () => {
+            const isOpen = srBox.style.display === 'block';
+            srBox.style.display = isOpen ? 'none' : 'block';
+            capBtn.setAttribute('aria-pressed', String(!isOpen));
+          });
+          if (srClose && srBox && capBtn) srClose.addEventListener('click', () => {
+            srBox.style.display = 'none';
+            capBtn.setAttribute('aria-pressed', 'false');
+          });
+
+          // Accessible desktop keyboard shortcuts
+          window.addEventListener('keydown', (ev) => {
+            if (ev.target && ['INPUT', 'TEXTAREA'].includes(ev.target.tagName)) return;
+            const key = ev.key.toLowerCase();
+            if (key === ' ' && this.hasToggledProfile && !this.isPulling) {
+              ev.preventDefault();
+              this.drawCard();
+            } else if (key === 'r') {
+              this.recenterStage();
+            } else if (key === 'p') {
+              this.togglePassthrough();
+            } else if (key === 'o') {
+              this.toggleOpticalArMode();
+            } else if (key === 'm') {
+              this.toggleReducedMotion();
+            } else if (key === 'v') {
+              this.toggleVoice();
+            } else if (key === 'c' && capBtn) {
+              capBtn.click();
+            }
+          });
+
+          this.syncCompanionHud();
+        }
+
+        syncCompanionHud() {
+          const summonBtn = document.getElementById('hud-summon-btn');
+          const passBtn = document.getElementById('hud-passthrough-btn');
+          const optBtn = document.getElementById('hud-optical-btn');
+          const motBtn = document.getElementById('hud-motion-btn');
+          const voiceBtn = document.getElementById('hud-voice-btn');
+
+          if (summonBtn) {
+            summonBtn.disabled = this.isPulling;
+            summonBtn.textContent = this.isPulling
+              ? 'Summoning...'
+              : (this.hasToggledProfile ? 'Summon Card' : 'Quick Summon');
+          }
+          if (passBtn) {
+            passBtn.textContent = `Passthrough: ${this.passthroughEnabled ? 'ON' : 'OFF'}`;
+            passBtn.setAttribute('aria-pressed', String(this.passthroughEnabled));
+          }
+          if (optBtn) {
+            optBtn.textContent = `Optical AR: ${this.opticalArMode ? 'ON' : 'OFF'}`;
+            optBtn.setAttribute('aria-pressed', String(this.opticalArMode));
+          }
+          if (motBtn) {
+            motBtn.textContent = `Motion: ${this.reducedMotion ? 'Calm' : 'Full'}`;
+            motBtn.setAttribute('aria-pressed', String(this.reducedMotion));
+          }
+          if (voiceBtn) {
+            voiceBtn.textContent = `Voice: ${this.voiceEnabled ? 'ON' : 'OFF'}`;
+            voiceBtn.setAttribute('aria-pressed', String(this.voiceEnabled));
+          }
+        }
+
+        setReadingOutput(title, body) {
+          if (this.cardTitleText) this.cardTitleText.setText(title);
+          if (this.readingText) this.readingText.setText(body);
+          if (this.rightPanel) this.rightPanel.updateLayouts();
+          // Sanitized textContent update for screen readers & 2D caption box
+          const srTitle = document.getElementById('sr-card-title');
+          const srBody = document.getElementById('sr-card-body');
+          if (srTitle) srTitle.textContent = title;
+          if (srBody) srBody.textContent = body;
+        }
+
+        handleProfileInteraction() {
+          if (!this.hasToggledProfile) {
+            this.hasToggledProfile = true;
+            this.audioCues.unlock();
+
+            if (this.summonBtn) {
+              this.summonBtn.backgroundColor = '#250042';
+              this.summonBtn.fontColor = '#e85cff';
+              if (typeof this.summonBtn.setBackgroundColor === 'function') this.summonBtn.setBackgroundColor('#250042');
+              if (typeof this.summonBtn.setFontColor === 'function') this.summonBtn.setFontColor('#e85cff');
+            }
+            if (this.summonPanel) this.summonPanel.updateLayouts();
+            this.syncCompanionHud();
+          }
+        }
+
+        buildOfflineAstrologicalReading(cardName, baseline, identity, month, day, year, sign) {
+          const element = ZODIAC_ELEMENTS[sign] || 'Cosmic';
+          return `For ${identity} born ${month} ${day}, ${year} under ${sign} (${element} energy), ${cardName} enters your chart as a timely transit. ${baseline} Lean into your ${sign} instincts today—your natal alignment favors deliberate clarity over rushing.`;
+        }
+
+        async drawCard() {
+          this.isPulling = true;
+          this.audioCues.summon();
+          this.syncCompanionHud();
+          this.setReadingOutput('Consulting Stars...', 'Summoning your card...');
+
+          const randomIndex = Math.floor(Math.random() * this.tarotCards.length);
+          const selectedCard = this.tarotCards[randomIndex];
+          const cardName = selectedCard.name;
+          const glbUrl = selectedCard.url;
+          const baselineInterpretation = this.tarotInterpretations[cardName] || 'A deep spatial alignment is revealed.';
+
+          await this.loadTarotCardModel(glbUrl);
+
+          const currentIdentity = IDENTITIES[this.identityIdx];
+          const birthMonth = MONTHS[this.monthIdx];
+          const birthDay = DAYS[this.dayIdx];
+          const birthYear = YEARS[this.yearIdx];
+          const zodiacSign = SIGNS[this.signIdx];
+
+          let prompt = `As an astrologer, interpret the Tarot card "${cardName}" with its core meaning: "${baselineInterpretation}". Infuse the interpretation with astrological terminology and concepts. Make it sound like a personal reading for someone who identifies as ${currentIdentity}, with a zodiac sign of ${zodiacSign}. Their birthday is ${birthMonth} ${birthDay}, ${birthYear}. Use this birth date to add a specific astrological detail. Keep the entire response under 150 words.`;
+
+          try {
+            let astrologicalResponse = '';
+
+            if (this.ai && this.ai.isAvailable()) {
+              const response = await this.ai.query({
+                type: 'multiPart',
+                parts: [{ text: prompt }]
+              });
+              astrologicalResponse = response && response.text ? response.text : '';
+            } else if (GEMINI_PROXY_URL) {
+              const response = await fetch(GEMINI_PROXY_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt, cardName, zodiacSign })
+              });
+              if (response.ok) {
+                const result = await response.json();
+                astrologicalResponse = result.text || result.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              }
+            }
+
+            const formattedResponse = astrologicalResponse.trim() ||
+              this.buildOfflineAstrologicalReading(cardName, baselineInterpretation, currentIdentity, birthMonth, birthDay, birthYear, zodiacSign);
+
+            this.audioCues.reveal();
+            this.setReadingOutput(cardName, formattedResponse);
+            this.speakReading(formattedResponse);
+          } catch (err) {
+            console.warn('Live AI reading fallback active:', err);
+            const fallback = this.buildOfflineAstrologicalReading(
+              cardName, baselineInterpretation, currentIdentity, birthMonth, birthDay, birthYear, zodiacSign
+            );
+            this.audioCues.reveal();
+            this.setReadingOutput(cardName, fallback);
+            this.speakReading(fallback);
+          } finally {
+            this.isPulling = false;
+            this.syncCompanionHud();
+          }
+        }
+
+        async speakReading(textToSpeak) {
+          if (!this.voiceEnabled || !textToSpeak) return;
+
+          // 1) Optional secure serverless TTS proxy (no API key exposed in client)
+          if (TTS_PROXY_URL) {
+            try {
+              const ttsResponse = await fetch(TTS_PROXY_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  text: textToSpeak,
+                  voice_id: ELEVEN_LABS_VOICE_ID,
+                  model_id: 'eleven_monolingual_v1',
+                  voice_settings: { stability: 0.5, similarity_boost: 0.75 }
+                })
+              });
+              if (ttsResponse.ok) {
+                const arrayBuffer = await ttsResponse.arrayBuffer();
+                const ctx = this.audioCues.ensureContext();
+                if (ctx) {
+                  const decodedBuffer = await ctx.decodeAudioData(arrayBuffer);
+                  const source = ctx.createBufferSource();
+                  source.buffer = decodedBuffer;
+                  source.connect(ctx.destination);
+                  source.start(0);
+                  return;
+                }
+              }
+            } catch (err) {
+              console.warn('TTS proxy unavailable, falling back to browser voice:', err);
+            }
+          }
+
+          // 2) Zero-cost, zero-key browser Web Speech API fallback
+          if ('speechSynthesis' in window) {
+            try {
+              window.speechSynthesis.cancel();
+              const utterance = new SpeechSynthesisUtterance(textToSpeak);
+              utterance.rate = 0.94;
+              utterance.pitch = 0.95;
+              utterance.volume = 0.9;
+              window.speechSynthesis.speak(utterance);
+            } catch (err) {
+              console.warn('Speech synthesis unavailable:', err);
+            }
+          }
+        }
+
+        async loadTarotCardModel(glbUrl) {
+          if (this.currentCardViewer) {
+            this.stageRoot.remove(this.currentCardViewer);
+            this.currentCardViewer = null;
+          }
+
+          const modelLoader = new xb.ModelLoader();
+          try {
+            const gltf = await modelLoader.load({
+              url: glbUrl,
+              renderer: xb.core.renderer
+            });
+
+            const modelScene = gltf.scene;
+            modelScene.rotation.set(Math.PI / 2, 0, 0);
+
+            this.currentCardViewer = new THREE.Group();
+            this.currentCardViewer.add(modelScene);
+
+            if (this.reducedMotion) {
+              // Motion-comfort mode: gentle short fade-in approach without rapid multi-spin
+              this.currentCardViewer.position.set(0, 1.38, -1.75);
+              this.currentCardViewer.scale.setScalar(0.32);
+              this.currentCardViewer.rotation.set(0, Math.PI, Math.PI);
+              this.stageRoot.add(this.currentCardViewer);
+              this.animationState = {
+                active: true,
+                startTime: performance.now(),
+                duration: 1.0,
+                startZ: -1.75,
+                endZ: -1.42,
+                startScale: 0.32,
+                endScale: 0.48,
+                startRotY: Math.PI,
+                endRotY: Math.PI
+              };
+            } else {
+              this.currentCardViewer.position.set(0, 1.38, -2.5);
+              this.currentCardViewer.scale.setScalar(0.05);
+              this.currentCardViewer.rotation.set(0, -Math.PI * 4, Math.PI);
+              this.stageRoot.add(this.currentCardViewer);
+              this.animationState = {
+                active: true,
+                startTime: performance.now(),
+                duration: 4.4,
+                startZ: -2.5,
+                endZ: -1.42,
+                startScale: 0.05,
+                endScale: 0.48,
+                startRotY: -Math.PI * 4,
+                endRotY: Math.PI
+              };
+            }
+          } catch (err) {
+            console.error('Tarot model load failure:', err);
+          }
+        }
+
+        update() {
+          if (this.currentCardViewer) {
+            if (this.animationState && this.animationState.active) {
+              const elapsed = (performance.now() - this.animationState.startTime) / 1000;
+              let t = elapsed / this.animationState.duration;
+              if (t >= 1) {
+                t = 1;
+                this.animationState.active = false;
+              }
+              const easedT = 1 - Math.pow(1 - t, 3);
+              this.currentCardViewer.position.z =
+                this.animationState.startZ + (this.animationState.endZ - this.animationState.startZ) * easedT;
+              this.currentCardViewer.scale.setScalar(
+                this.animationState.startScale + (this.animationState.endScale - this.animationState.startScale) * easedT
+              );
+              const rotYVal =
+                this.animationState.startRotY + (this.animationState.endRotY - this.animationState.startRotY) * easedT;
+              this.currentCardViewer.rotation.set(0, rotYVal, Math.PI);
+            } else if (!this.reducedMotion) {
+              const sway = Math.PI + Math.sin(performance.now() * 0.0015) * 0.12;
+              this.currentCardViewer.rotation.set(0, sway, Math.PI);
+            } else {
+              this.currentCardViewer.rotation.set(0, Math.PI, Math.PI);
+            }
+          }
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const audio = document.getElementById('intro-audio');
+        const video = document.getElementById('intro-video');
+        const landingContainer = document.getElementById('landing-container');
+        const enterBtn = document.getElementById('enter-experience-btn');
+
+        video.crossOrigin = 'anonymous';
+        video.play().catch(() => {});
+
+        // Gesture-gated intro music: begins at 0:53 with 2.5s fade-in to 50% volume
+        const startAudioOnInteraction = () => {
+          if (video.paused) {
+            video.playbackRate = 1.0;
+            video.play().catch(() => {});
+          }
+          if (audio.paused) {
+            audio.currentTime = 53;
+            audio.volume = 0;
+            audio.play().then(() => {
+              let currentVol = 0;
+              const targetVol = 0.5;
+              const step = (targetVol / 2500) * 50;
+              const fadeIn = setInterval(() => {
+                currentVol = Math.min(currentVol + step, targetVol);
+                audio.volume = currentVol;
+                if (currentVol >= targetVol) clearInterval(fadeIn);
+              }, 50);
+            }).catch(() => {});
+          }
+          document.removeEventListener('click', startAudioOnInteraction);
+          document.removeEventListener('touchstart', startAudioOnInteraction);
+        };
+
+        document.addEventListener('click', startAudioOnInteraction);
+        document.addEventListener('touchstart', startAudioOnInteraction);
+
+        enterBtn.addEventListener('click', () => {
+          let currentVol = audio.volume;
+          const step = (Math.max(currentVol, 0.01) / 1000) * 50;
+          const fadeOut = setInterval(() => {
+            currentVol = Math.max(currentVol - step, 0);
+            audio.volume = currentVol;
+            if (currentVol <= 0) {
+              clearInterval(fadeOut);
+              audio.pause();
+            }
+          }, 50);
+
+          // Detach video element so WebGL VideoTexture continues streaming seamlessly
+          document.body.appendChild(video);
+          video.style.position = 'absolute';
+          video.style.width = '1px';
+          video.style.height = '1px';
+          video.style.opacity = '0.01';
+          video.style.pointerEvents = 'none';
+
+          landingContainer.classList.add('transition-opacity', 'duration-1000', 'opacity-0');
+          setTimeout(() => {
+            landingContainer.classList.add('hidden');
+            const options = new xb.Options();
+            try {
+              options.sessionMode = 'immersive-ar';
+            } catch (e) {
+              console.warn('Direct sessionMode fallback:', e);
+            }
+            options.enableUI();
+            options.enableAI();
+            options.enableHands();
+            options.setAppTitle('Digital Seer');
+
+            xb.add(new DigitalSeer());
+            xb.init(options);
+          }, 1000);
+        });
+      });
+    </script>
+  </body>
+</html>
