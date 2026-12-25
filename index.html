@@ -104,6 +104,62 @@
         color: #050812;
         border-color: #00f0ff;
       }
+      /* Prominent high-contrast white/black Profile button so users immediately spot where to edit profile */
+      #hud-profile-btn {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border-color: #ffffff !important;
+        font-weight: 700;
+        box-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+      }
+      #hud-profile-btn:hover,
+      #hud-profile-btn:focus-visible {
+        background: #f1f5f9 !important;
+        color: #000000 !important;
+      }
+      #hud-profile-btn[aria-pressed="true"] {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border-color: #00f0ff !important;
+        box-shadow: 0 0 16px rgba(0, 240, 255, 0.7);
+      }
+      /* Persistent Top-Left Active Profile Readout (White text, clickable shortcut to edit profile) */
+      #active-profile-badge {
+        position: fixed;
+        top: max(12px, env(safe-area-inset-top));
+        left: 12px;
+        z-index: 38;
+        display: none;
+        max-width: min(260px, 68vw);
+        padding: 8px 12px;
+        border-radius: 14px;
+        background: rgba(6, 10, 22, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: #ffffff;
+        font-family: 'Space Grotesk', system-ui, sans-serif;
+        text-align: left;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      }
+      #active-profile-badge .badge-label {
+        display: block;
+        font-family: 'Cinzel', Georgia, serif;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.78);
+        margin-bottom: 2px;
+      }
+      #active-profile-badge .badge-value {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.35;
+        color: #ffffff;
+      }
       .hud-btn-primary {
         font-family: 'Cinzel', Georgia, serif;
         background: linear-gradient(135deg, #df00ff 0%, #6b00cc 100%);
@@ -320,7 +376,7 @@
       }
       #mob-stage-hint {
         position: absolute;
-        top: max(14px, env(safe-area-inset-top));
+        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 70px);
         left: 50%;
         transform: translateX(-50%);
         z-index: 12;
@@ -371,6 +427,12 @@
         </div>
       </div>
     </main>
+
+    <!-- Persistent Top-Left Active Profile Readout (White text; click to open Profile menu) -->
+    <button id="active-profile-badge" type="button" aria-label="Current Cosmic Profile. Tap to edit.">
+      <span class="badge-label">Selected Profile</span>
+      <span id="active-profile-text" class="badge-value">Aries · January 1, 1980 · A Person</span>
+    </button>
 
     <!-- Accessible Live Reading Caption Box -->
     <aside id="sr-live-reading" role="status" aria-live="polite" aria-atomic="true">
@@ -493,6 +555,48 @@
         Air: 'Your Air natal alignment sharpens perception and dialogue during this cycle, rewarding clear reflection before committing your energy to a new direction.',
         Water: 'Your Water natal alignment deepens emotional intuition beneath the surface, encouraging you to trust quiet inner signals as this planetary chapter unfolds.'
       };
+
+      function updateActiveProfileBadge(identityIdx, monthIdx, dayIdx, yearIdx, signIdx) {
+        const badge = document.getElementById('active-profile-badge');
+        const textEl = document.getElementById('active-profile-text');
+        if (badge) badge.style.display = 'block';
+        if (textEl) {
+          textEl.textContent = `${SIGNS[signIdx]} · ${FULL_MONTHS[monthIdx]} ${DAYS[dayIdx]}, ${YEARS[yearIdx]} · ${IDENTITIES[identityIdx]}`;
+        }
+      }
+
+      // Auto-orient any Tarot GLB so its front face ALWAYS faces +Z (camera), upright (+Y), centered at (0,0,0)
+      function normalizeTarotCardMesh(rawScene, targetHeight) {
+        rawScene.updateMatrixWorld(true);
+        const rawBox = new THREE.Box3().setFromObject(rawScene);
+        const rawSize = rawBox.getSize(new THREE.Vector3());
+
+        // 77 flat Sketchfab cards have thin axis along Y -> rotate -90deg around X to stand upright facing +Z.
+        // Upright cards (like Death, thin axis along Z) are already facing +Z upright -> keep at 0.
+        if (rawSize.y < rawSize.x && rawSize.y < rawSize.z) {
+          rawScene.rotation.set(-Math.PI / 2, 0, 0);
+        } else if (rawSize.x < rawSize.y && rawSize.x < rawSize.z) {
+          rawScene.rotation.set(0, Math.PI / 2, 0);
+        } else {
+          rawScene.rotation.set(0, 0, 0);
+        }
+
+        const wrapper = new THREE.Group();
+        wrapper.add(rawScene);
+        wrapper.updateMatrixWorld(true);
+
+        // Scale first so centering offset uses final scaled coordinates!
+        const uprightBox = new THREE.Box3().setFromObject(wrapper);
+        const uprightSize = uprightBox.getSize(new THREE.Vector3());
+        const maxDim = Math.max(uprightSize.x, uprightSize.y, uprightSize.z, 0.001);
+        rawScene.scale.multiplyScalar(targetHeight / maxDim);
+
+        wrapper.updateMatrixWorld(true);
+        const scaledBox = new THREE.Box3().setFromObject(wrapper);
+        const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
+        rawScene.position.sub(scaledCenter);
+        return wrapper;
+      }
 
       function buildRichAstrologicalReading(cardName, baseline, identity, fullMonth, day, year, sign) {
         const element = ZODIAC_ELEMENTS[sign] || 'Cosmic';
@@ -1407,6 +1511,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           if (sDy) sDy.value = String(this.dayIdx);
           if (sYr) sYr.value = String(this.yearIdx);
           if (sSg) sSg.value = String(this.signIdx);
+          updateActiveProfileBadge(this.identityIdx, this.monthIdx, this.dayIdx, this.yearIdx, this.signIdx);
         }
 
         bindCompanionControls() {
@@ -1462,6 +1567,9 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
             profileBtn.setAttribute('aria-pressed', String(!isOpen));
           };
           if (profileBtn) profileBtn.addEventListener('click', toggleProfileDrawer);
+          const profileBadge = document.getElementById('active-profile-badge');
+          if (profileBadge) profileBadge.addEventListener('click', toggleProfileDrawer);
+          updateActiveProfileBadge(this.identityIdx, this.monthIdx, this.dayIdx, this.yearIdx, this.signIdx);
           if (profileClose && profileDrawer && profileBtn) {
             profileClose.addEventListener('click', () => {
               this.audioCues.waterDrop();
@@ -1704,15 +1812,15 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
             });
 
             const modelScene = gltf.scene;
-            modelScene.rotation.set(Math.PI / 2, 0, 0);
+            const normalizedCard = normalizeTarotCardMesh(modelScene, 0.85);
 
             this.currentCardViewer = new THREE.Group();
-            this.currentCardViewer.add(modelScene);
+            this.currentCardViewer.add(normalizedCard);
 
             if (this.reducedMotion) {
               this.currentCardViewer.position.set(0, 1.40, -1.78);
-              this.currentCardViewer.scale.setScalar(0.28);
-              this.currentCardViewer.rotation.set(0, Math.PI, Math.PI);
+              this.currentCardViewer.scale.setScalar(0.75);
+              this.currentCardViewer.rotation.set(0, 0, 0);
               this.stageRoot.add(this.currentCardViewer);
               this.animationState = {
                 active: true,
@@ -1720,15 +1828,15 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
                 duration: 1.0,
                 startZ: -1.78,
                 endZ: -1.52,
-                startScale: 0.28,
-                endScale: 0.36,
-                startRotY: Math.PI,
-                endRotY: Math.PI
+                startScale: 0.75,
+                endScale: 1.0,
+                startRotY: 0,
+                endRotY: 0
               };
             } else {
               this.currentCardViewer.position.set(0, 1.40, -2.5);
-              this.currentCardViewer.scale.setScalar(0.05);
-              this.currentCardViewer.rotation.set(0, -Math.PI * 4, Math.PI);
+              this.currentCardViewer.scale.setScalar(0.15);
+              this.currentCardViewer.rotation.set(0, -Math.PI * 4, 0);
               this.stageRoot.add(this.currentCardViewer);
               this.animationState = {
                 active: true,
@@ -1736,10 +1844,10 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
                 duration: 4.4,
                 startZ: -2.5,
                 endZ: -1.52,
-                startScale: 0.05,
-                endScale: 0.36,
+                startScale: 0.15,
+                endScale: 1.0,
                 startRotY: -Math.PI * 4,
-                endRotY: Math.PI
+                endRotY: 0
               };
             }
           } catch (err) {
@@ -1772,12 +1880,12 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
               );
               const rotYVal =
                 this.animationState.startRotY + (this.animationState.endRotY - this.animationState.startRotY) * easedT;
-              this.currentCardViewer.rotation.set(0, rotYVal, Math.PI);
+              this.currentCardViewer.rotation.set(0, rotYVal, 0);
             } else if (!this.reducedMotion) {
-              const sway = Math.PI + Math.sin(performance.now() * 0.0015) * 0.12;
-              this.currentCardViewer.rotation.set(0, sway, Math.PI);
+              const sway = Math.sin(performance.now() * 0.0015) * 0.14;
+              this.currentCardViewer.rotation.set(0, sway, 0);
             } else {
-              this.currentCardViewer.rotation.set(0, Math.PI, Math.PI);
+              this.currentCardViewer.rotation.set(0, 0, 0);
             }
           }
         }
@@ -1942,12 +2050,12 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
                 const ry = this.anim.startRotY + (this.anim.endRotY - this.anim.startRotY) * eased;
                 this.cardGroup.position.set(0, 0.12, z);
                 this.cardGroup.scale.setScalar(s);
-                this.cardGroup.rotation.set(0, ry + this.userYawOffset, Math.PI);
+                this.cardGroup.rotation.set(0, ry + this.userYawOffset, 0);
                 if (t >= 1) this.anim.active = false;
               } else {
                 const sway = this.reducedMotion ? 0 : Math.sin(now * 0.0015) * 0.14;
                 this.cardGroup.position.set(0, 0.12, 0);
-                this.cardGroup.rotation.set(0, Math.PI + sway + this.userYawOffset, Math.PI);
+                this.cardGroup.rotation.set(0, sway + this.userYawOffset, 0);
               }
             }
 
@@ -1998,6 +2106,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
             el.addEventListener('change', () => {
               this.audioCues.waterDrop();
               setter(parseInt(el.value, 10) || 0);
+              updateActiveProfileBadge(this.identityIdx, this.monthIdx, this.dayIdx, this.yearIdx, this.signIdx);
             });
           };
           wireSel(sId, v => { this.identityIdx = v; });
@@ -2006,18 +2115,27 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           wireSel(sYr, v => { this.yearIdx = v; });
           wireSel(sSg, v => { this.signIdx = v; });
 
+          updateActiveProfileBadge(this.identityIdx, this.monthIdx, this.dayIdx, this.yearIdx, this.signIdx);
+
           const closeProfile = () => {
             if (profileDrawer) profileDrawer.style.display = 'none';
             if (profileBtn) profileBtn.setAttribute('aria-pressed', 'false');
           };
 
+          const toggleProfile = () => {
+            if (!profileDrawer || !profileBtn) return;
+            this.audioCues.waterDrop();
+            const isOpen = profileDrawer.style.display === 'block';
+            profileDrawer.style.display = isOpen ? 'none' : 'block';
+            profileBtn.setAttribute('aria-pressed', String(!isOpen));
+          };
+
           if (profileBtn && profileDrawer) {
-            profileBtn.addEventListener('click', () => {
-              this.audioCues.waterDrop();
-              const isOpen = profileDrawer.style.display === 'block';
-              profileDrawer.style.display = isOpen ? 'none' : 'block';
-              profileBtn.setAttribute('aria-pressed', String(!isOpen));
-            });
+            profileBtn.addEventListener('click', toggleProfile);
+          }
+          const profileBadge = document.getElementById('active-profile-badge');
+          if (profileBadge) {
+            profileBadge.addEventListener('click', toggleProfile);
           }
           if (profileClose) {
             profileClose.addEventListener('click', () => {
@@ -2107,22 +2225,10 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           }
           try {
             const gltf = await this.loader.loadAsync(glbUrl);
-            const raw = gltf.scene;
-            raw.rotation.set(Math.PI / 2, 0, 0);
-
-            // Auto-center & frame card cleanly in the center of the mobile screen
-            const wrapper = new THREE.Group();
-            wrapper.add(raw);
-            wrapper.updateMatrixWorld(true);
-            const box = new THREE.Box3().setFromObject(wrapper);
-            const center = box.getCenter(new THREE.Vector3());
-            const size = box.getSize(new THREE.Vector3());
-            raw.position.sub(center);
-            const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-            raw.scale.multiplyScalar(2.45 / maxDim);
+            const normalized = normalizeTarotCardMesh(gltf.scene, 2.45);
 
             this.cardGroup = new THREE.Group();
-            this.cardGroup.add(wrapper);
+            this.cardGroup.add(normalized);
             this.userYawOffset = 0;
             this.scene.add(this.cardGroup);
 
@@ -2130,11 +2236,11 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
               this.anim = {
                 active: true,
                 startTime: performance.now(),
-                duration: 0.85,
-                startZ: -0.6,
+                duration: 0.9,
+                startZ: -0.7,
                 endZ: 0.0,
-                startRotY: Math.PI,
-                endRotY: Math.PI,
+                startRotY: 0,
+                endRotY: 0,
                 startScale: 0.72,
                 endScale: 1.0
               };
@@ -2145,8 +2251,8 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
                 duration: 2.6,
                 startZ: -2.2,
                 endZ: 0.0,
-                startRotY: -Math.PI * 3,
-                endRotY: Math.PI,
+                startRotY: -Math.PI * 4,
+                endRotY: 0,
                 startScale: 0.12,
                 endScale: 1.0
               };
