@@ -184,128 +184,149 @@
         .neon-button, .hud-btn { transition: none; }
       }
 
-      /* Mobile-Optimized Single-Page Studio (Active on <= 820px non-headset viewports) */
+      /* Mobile-Optimized Fullscreen Experience (No 360 pano, no side 3D panels, uses existing bottom menu + movie-credits text) */
       body.mobile-mode {
-        overflow-y: auto;
-        overflow-x: hidden;
-        -webkit-overflow-scrolling: touch;
-        background: #050712;
+        overflow: hidden;
+        background: #000000;
       }
       #landing-container {
         min-height: 100dvh;
       }
       #mobile-experience {
         display: none;
-        min-height: 100dvh;
+        position: fixed;
+        inset: 0;
         width: 100%;
-        position: relative;
-        z-index: 30;
-        background:
-          linear-gradient(180deg, rgba(5, 7, 18, 0.84) 0%, rgba(12, 8, 28, 0.92) 55%, rgba(5, 7, 18, 0.98) 100%),
-          url('https://raw.githubusercontent.com/WarrenRe/Model/master/Neon%20Jungle%20Cyberpunk%20Ruins_pano.png') center/cover fixed no-repeat;
-        padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+        height: 100dvh;
+        z-index: 20;
+        background: #000000;
+        overflow: hidden;
       }
       body.mobile-mode #mobile-experience {
         display: block;
       }
-      body.mobile-mode #companion-hud,
-      body.mobile-mode #profile-drawer,
+      /* Keep existing bottom companion menu & profile drawer on mobile, hiding XR/desktop-only buttons */
       body.mobile-mode #sr-live-reading {
         display: none !important;
       }
-      .mob-shell {
-        max-width: 480px;
-        margin: 0 auto;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
+      body.mobile-mode #hud-recenter-btn,
+      body.mobile-mode #hud-passthrough-btn,
+      body.mobile-mode #hud-optical-btn,
+      body.mobile-mode #hud-captions-btn {
+        display: none !important;
       }
-      .mob-glass {
-        background: rgba(10, 14, 28, 0.84);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        border: 1px solid rgba(0, 240, 255, 0.35);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 0 16px rgba(255, 0, 127, 0.12);
-        border-radius: 20px;
+      body.mobile-mode #companion-hud {
+        bottom: max(12px, env(safe-area-inset-bottom));
+        padding: 8px 10px;
+        gap: 6px;
+        width: min(440px, 95vw);
+        border-radius: 22px;
       }
-      .mob-pill {
-        font-family: 'Space Grotesk', system-ui, sans-serif;
-        min-height: 36px;
-        padding: 6px 11px;
-        border-radius: 9999px;
+      body.mobile-mode #companion-hud .hud-btn {
+        min-height: 40px;
+        padding: 7px 12px;
         font-size: 12px;
-        font-weight: 600;
-        border: 1px solid rgba(0, 240, 255, 0.42);
-        background: rgba(18, 24, 44, 0.9);
-        color: #e2f8ff;
-        cursor: pointer;
-        white-space: nowrap;
       }
-      .mob-pill[aria-pressed="true"] {
-        background: #00f0ff;
-        color: #050812;
-        border-color: #00f0ff;
+      body.mobile-mode #profile-drawer {
+        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 68px);
+        width: min(440px, 94vw);
+        max-height: 62dvh;
+        overflow-y: auto;
+      }
+      body.mobile-mode .profile-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      body.mobile-mode .profile-field select {
+        min-height: 44px;
+        font-size: 16px;
+        padding: 8px 10px;
       }
       #mob-stage {
-        position: relative;
-        width: 100%;
-        height: min(44dvh, 330px);
-        min-height: 250px;
-        border-radius: 20px;
-        overflow: hidden;
-        background: radial-gradient(circle at 50% 45%, rgba(123, 0, 255, 0.28) 0%, rgba(5, 7, 18, 0.92) 72%);
-        border: 1px solid rgba(0, 240, 255, 0.42);
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), inset 0 0 28px rgba(255, 0, 127, 0.16);
-        touch-action: pan-y;
-      }
-      #mob-bg-video {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
-        object-fit: cover;
-        opacity: 0.34;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #000000;
+        touch-action: none;
+      }
+      #mob-bg-video {
+        position: absolute;
+        width: min(86vw, 420px);
+        height: min(68dvh, 520px);
+        object-fit: contain;
+        opacity: 0.78;
         pointer-events: none;
+        filter: drop-shadow(0 0 28px rgba(123, 0, 255, 0.35));
       }
       #mob-canvas-wrap {
         position: absolute;
         inset: 0;
         z-index: 2;
       }
-      .mob-select-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
+      /* Movie-Credits Scrolling Reading Overlay over the Centered 3D Tarot Card */
+      #mob-credits-viewport {
+        position: absolute;
+        inset: 0;
+        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 74px);
+        z-index: 10;
+        overflow: hidden;
+        pointer-events: none;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%);
       }
-      .mob-field label {
-        display: block;
+      #mob-credits-track {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        width: min(88vw, 420px);
+        transform: translate(-50%, 105dvh);
+        text-align: center;
+        padding: 18px 20px;
+        border-radius: 20px;
+        background: radial-gradient(ellipse at center, rgba(4, 6, 16, 0.72) 0%, rgba(4, 6, 16, 0.42) 72%, rgba(4, 6, 16, 0.0) 100%);
+        opacity: 0;
+      }
+      #mob-credits-track.rolling {
+        opacity: 1;
+        animation: mobCreditsScroll var(--credits-duration, 38s) linear forwards;
+      }
+      @keyframes mobCreditsScroll {
+        0% {
+          transform: translate(-50%, 96dvh);
+        }
+        100% {
+          transform: translate(-50%, -118%);
+        }
+      }
+      #mob-card-title {
         font-family: 'Cinzel', Georgia, serif;
-        font-size: 10px;
+        font-size: 22px;
         font-weight: 700;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: #67e8f9;
-        margin-bottom: 4px;
+        color: #fcd34d;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 18px rgba(255, 215, 0, 0.45);
+        margin-bottom: 14px;
       }
-      .mob-field select {
-        width: 100%;
-        min-height: 44px;
-        background: rgba(20, 16, 42, 0.96);
-        color: #ffffff;
-        border: 1px solid rgba(255, 0, 127, 0.55);
-        border-radius: 12px;
-        padding: 8px 10px;
-        font-size: 16px;
-        font-family: 'Space Grotesk', system-ui, sans-serif;
-      }
-      .mob-field-full {
-        grid-column: span 2 / span 2;
-      }
-      .mob-reading-body {
+      #mob-card-body {
         font-family: 'Libre Baskerville', Georgia, serif;
-        font-size: 15px;
-        line-height: 1.65;
-        color: #f1f5f9;
+        font-size: 16px;
+        line-height: 1.8;
+        color: #f8fafc;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.98), 0 0 6px rgba(0, 0, 0, 0.95);
+      }
+      #mob-stage-hint {
+        position: absolute;
+        top: max(14px, env(safe-area-inset-top));
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 12;
+        pointer-events: none;
+        width: max-content;
+        max-width: 90vw;
       }
       @media (max-width: 640px) {
         #menu-step {
@@ -399,90 +420,32 @@
       <button id="hud-optical-btn" type="button" class="hud-btn" aria-pressed="false" title="High-contrast luminous style for XREAL Aura optical AR lenses (O)">Optical AR: OFF</button>
       <button id="hud-motion-btn" type="button" class="hud-btn" aria-pressed="false" title="Reduce spin and idle sway for motion comfort (M)">Motion: Full</button>
       <button id="hud-voice-btn" type="button" class="hud-btn" aria-pressed="true" title="Toggle spoken reading audio (V)">Voice: ON</button>
+      <button id="hud-replay-btn" type="button" class="hud-btn hidden" title="Replay scrolling reading credits and voice">Replay</button>
       <button id="hud-captions-btn" type="button" class="hud-btn" aria-pressed="false" title="Toggle 2D readable caption box (C)">Captions</button>
     </nav>
 
-    <!-- Single-Page Mobile Experience (Clean vertical layout, zero off-screen panels) -->
+    <!-- Single-Page Mobile Stage (Pure cosmic void + centered .mp4 + centered 3D Tarot Card + movie-credits text roll) -->
     <div id="mobile-experience" aria-label="Digital Seer Mobile Experience">
-      <div class="mob-shell">
-        <!-- Top Header & Quick Toggles -->
-        <header class="flex items-center justify-between gap-2 px-1">
-          <div>
-            <p class="font-mystical text-[10px] tracking-[0.22em] text-cyan-300 uppercase leading-none">UrbanMasque</p>
-            <h1 class="font-mystical text-xl font-bold text-white glow-text tracking-wider leading-tight">Digital Seer</h1>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button id="mob-voice-btn" type="button" class="mob-pill" aria-pressed="true">Voice: ON</button>
-            <button id="mob-motion-btn" type="button" class="mob-pill" aria-pressed="false">Calm</button>
-            <button id="mob-xr-btn" type="button" class="mob-pill" title="Switch to full 3D XR Space">XR</button>
-          </div>
-        </header>
+      <section id="mob-stage" aria-label="3D Tarot Card Stage">
+        <video id="mob-bg-video" loop muted playsinline crossorigin="anonymous" aria-hidden="true">
+          <source src="https://raw.githubusercontent.com/WarrenRe/Model/master/digitial.mp4" type="video/mp4" />
+        </video>
+        <div id="mob-canvas-wrap"></div>
 
-        <!-- 3D Tarot Card Stage -->
-        <section id="mob-stage" aria-label="3D Tarot Card Viewer">
-          <video id="mob-bg-video" loop muted playsinline crossorigin="anonymous" aria-hidden="true">
-            <source src="https://raw.githubusercontent.com/WarrenRe/Model/master/digitial.mp4" type="video/mp4" />
-          </video>
-          <div id="mob-canvas-wrap"></div>
-          <div id="mob-stage-hint" class="absolute inset-0 z-10 flex flex-col items-center justify-end pb-4 px-4 pointer-events-none text-center">
-            <span id="mob-stage-hint-text" class="px-3 py-1 rounded-full bg-black/65 border border-cyan-400/40 text-[11px] text-cyan-200 tracking-wide">
-              Tap Summon below to draw your 3D Tarot card
-            </span>
+        <div id="mob-stage-hint">
+          <span id="mob-stage-hint-text" class="px-3.5 py-1.5 rounded-full bg-black/70 border border-cyan-400/40 text-[11px] text-cyan-200 tracking-wide">
+            Set Profile or tap Summon Card below
+          </span>
+        </div>
+
+        <!-- Movie-Credits Scrolling Reading Overlay -->
+        <div id="mob-credits-viewport" role="status" aria-live="polite" aria-atomic="true">
+          <div id="mob-credits-track">
+            <h2 id="mob-card-title"></h2>
+            <p id="mob-card-body"></p>
           </div>
-        </section>
-
-        <!-- Primary Summon Action -->
-        <button id="mob-summon-btn" type="button" class="w-full min-h-[52px] font-mystical py-3.5 px-6 rounded-full text-white font-bold tracking-[0.16em] uppercase neon-button text-sm cursor-pointer disabled:opacity-50">
-          Summon Tarot Card
-        </button>
-
-        <!-- Astrological Reading Output -->
-        <section id="mob-reading-card" class="mob-glass p-4" role="status" aria-live="polite" aria-atomic="true">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <h2 id="mob-card-title" class="font-mystical text-base font-bold text-amber-300 uppercase tracking-wider">Gaze into the Cosmos</h2>
-            <button id="mob-replay-btn" type="button" class="mob-pill hidden" aria-label="Replay spoken reading">Replay Voice</button>
-          </div>
-          <p id="mob-card-body" class="mob-reading-body">
-            Align your cosmic profile below, then tap Summon Tarot Card to reveal your 3D card and personalized astrological reading.
-          </p>
-        </section>
-
-        <!-- Cosmic Profile Card (Collapsible inline on the same single page) -->
-        <section id="mob-profile-card" class="mob-glass p-4" aria-label="Cosmic Profile">
-          <button id="mob-profile-toggle" type="button" class="w-full flex items-center justify-between gap-2 text-left cursor-pointer" aria-expanded="false">
-            <div>
-              <span class="font-mystical text-xs font-bold tracking-[0.18em] text-cyan-300 uppercase block">Cosmic Profile</span>
-              <span id="mob-profile-summary" class="text-xs text-slate-300 mt-0.5 block">Aries · Jan 1, 1980 · A Person</span>
-            </div>
-            <span id="mob-profile-toggle-label" class="mob-pill">Edit</span>
-          </button>
-
-          <div id="mob-profile-fields" class="hidden mt-3.5 pt-3.5 border-t border-cyan-400/20">
-            <div class="mob-select-grid">
-              <div class="mob-field">
-                <label for="mob-sel-identity">Identity</label>
-                <select id="mob-sel-identity"></select>
-              </div>
-              <div class="mob-field">
-                <label for="mob-sel-sign">Zodiac Sign</label>
-                <select id="mob-sel-sign"></select>
-              </div>
-              <div class="mob-field">
-                <label for="mob-sel-month">Birth Month</label>
-                <select id="mob-sel-month"></select>
-              </div>
-              <div class="mob-field">
-                <label for="mob-sel-day">Birth Day</label>
-                <select id="mob-sel-day"></select>
-              </div>
-              <div class="mob-field mob-field-full">
-                <label for="mob-sel-year">Birth Year</label>
-                <select id="mob-sel-year"></select>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
 
     <!-- WebXR Canvas Block -->
@@ -494,9 +457,51 @@
 
       const IDENTITIES = ['A Person', 'Male', 'Female', 'Non-Binary'];
       const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
       const YEARS = Array.from({ length: 2020 - 1940 + 1 }, (_, i) => 1940 + i);
       const SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+
+      // Expand common abbreviations/contractions so spoken and displayed readings use full words only
+      function expandReadingText(text) {
+        if (!text) return '';
+        return text
+          .replace(/\bJan\.?\b/g, 'January')
+          .replace(/\bFeb\.?\b/g, 'February')
+          .replace(/\bMar\.?\b/g, 'March')
+          .replace(/\bApr\.?\b/g, 'April')
+          .replace(/\bJun\.?\b/g, 'June')
+          .replace(/\bJul\.?\b/g, 'July')
+          .replace(/\bAug\.?\b/g, 'August')
+          .replace(/\bSep\.?\b|\bSept\.?\b/g, 'September')
+          .replace(/\bOct\.?\b/g, 'October')
+          .replace(/\bNov\.?\b/g, 'November')
+          .replace(/\bDec\.?\b/g, 'December')
+          .replace(/\bit's\b/gi, (m) => (m[0] === 'I' ? 'It is' : 'it is'))
+          .replace(/\bdoesn't\b/gi, (m) => (m[0] === 'D' ? 'Does not' : 'does not'))
+          .replace(/\bdon't\b/gi, (m) => (m[0] === 'D' ? 'Do not' : 'do not'))
+          .replace(/\bcan't\b/gi, (m) => (m[0] === 'C' ? 'Cannot' : 'cannot'))
+          .replace(/\bwon't\b/gi, (m) => (m[0] === 'W' ? 'Will not' : 'will not'))
+          .replace(/\byou're\b/gi, (m) => (m[0] === 'Y' ? 'You are' : 'you are'))
+          .replace(/\bthat's\b/gi, (m) => (m[0] === 'T' ? 'That is' : 'that is'))
+          .replace(/\bthere's\b/gi, (m) => (m[0] === 'T' ? 'There is' : 'there is'));
+      }
+
+      const ELEMENT_GUIDANCE = {
+        Fire: 'Your Fire natal alignment responds best when passion is paired with steady focus, turning sparks of inspiration into deliberate action rather than hurried reaction.',
+        Earth: 'Your Earth natal alignment grounds this transit in patience and tangible craft, inviting you to build steadily on what already holds true in your life.',
+        Air: 'Your Air natal alignment sharpens perception and dialogue during this cycle, rewarding clear reflection before committing your energy to a new direction.',
+        Water: 'Your Water natal alignment deepens emotional intuition beneath the surface, encouraging you to trust quiet inner signals as this planetary chapter unfolds.'
+      };
+
+      function buildRichAstrologicalReading(cardName, baseline, identity, fullMonth, day, year, sign) {
+        const element = ZODIAC_ELEMENTS[sign] || 'Cosmic';
+        const cleanBaseline = expandReadingText(baseline);
+        const guidance = ELEMENT_GUIDANCE[element] || 'Your natal alignment favors thoughtful awareness and calm confidence as this transit takes shape.';
+        return expandReadingText(
+          `For ${identity} born on ${fullMonth} ${day}, ${year} beneath the sign of ${sign}, ${cardName} enters your natal chart as a meaningful planetary transit. ${cleanBaseline} Within the current celestial rhythm, this card illuminates how your ${element} nature navigates change and personal intention. ${guidance} Pause to notice what is quietly asking for your full attention today, and allow clarity to guide your next step forward.`
+        );
+      }
 
       // Security-First: Zero hardcoded client API keys.
       const RUNTIME_CONFIG = window.DIGITAL_SEER_CONFIG || {};
@@ -1572,9 +1577,8 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           }
         }
 
-        buildOfflineAstrologicalReading(cardName, baseline, identity, month, day, year, sign) {
-          const element = ZODIAC_ELEMENTS[sign] || 'Cosmic';
-          return `For ${identity} born ${month} ${day}, ${year} under ${sign} (${element} energy), ${cardName} enters your chart as a timely transit. ${baseline} Lean into your ${sign} instincts today—your natal alignment favors deliberate clarity over rushing.`;
+        buildOfflineAstrologicalReading(cardName, baseline, identity, fullMonth, day, year, sign) {
+          return buildRichAstrologicalReading(cardName, baseline, identity, fullMonth, day, year, sign);
         }
 
         async drawCard() {
@@ -1592,12 +1596,12 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           await this.loadTarotCardModel(glbUrl);
 
           const currentIdentity = IDENTITIES[this.identityIdx];
-          const birthMonth = MONTHS[this.monthIdx];
+          const birthMonth = FULL_MONTHS[this.monthIdx];
           const birthDay = DAYS[this.dayIdx];
           const birthYear = YEARS[this.yearIdx];
           const zodiacSign = SIGNS[this.signIdx];
 
-          let prompt = `As an astrologer, interpret the Tarot card "${cardName}" with its core meaning: "${baselineInterpretation}". Infuse the interpretation with astrological terminology and concepts. Make it sound like a personal reading for someone who identifies as ${currentIdentity}, with a zodiac sign of ${zodiacSign}. Their birthday is ${birthMonth} ${birthDay}, ${birthYear}. Use this birth date to add a specific astrological detail. Keep the entire response under 150 words.`;
+          let prompt = `As an astrologer, interpret the Tarot card "${cardName}" with its core meaning: "${expandReadingText(baselineInterpretation)}". Infuse the interpretation with astrological terminology and concepts. Make it sound like a personal reading for someone who identifies as ${currentIdentity}, with a zodiac sign of ${zodiacSign}. Their birthday is ${birthMonth} ${birthDay}, ${birthYear}. Use this birth date to add a specific astrological detail. Keep the entire response under 200 words. Do not use any abbreviations or contractions; write out every month, title, and word in full.`;
 
           try {
             let astrologicalResponse = '';
@@ -1620,7 +1624,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
               }
             }
 
-            const formattedResponse = astrologicalResponse.trim() ||
+            const formattedResponse = expandReadingText(astrologicalResponse.trim()) ||
               this.buildOfflineAstrologicalReading(cardName, baselineInterpretation, currentIdentity, birthMonth, birthDay, birthYear, zodiacSign);
 
             this.audioCues.reveal();
@@ -1813,13 +1817,12 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
         return { tarotCards, tarotInterpretations };
       }
 
-      // Dedicated Single-Page Mobile Experience (Real 3D GLB Card + Full Voice/AI/Profile Features)
+      // Dedicated Mobile Experience (No 360 pano, no side 3D panels, uses existing bottom menu, centered 3D card + movie-credits text roll)
       class DigitalSeerMobile {
-        constructor(onSwitchToXR) {
+        constructor() {
           const parsed = parseTarotCSV();
           this.tarotCards = parsed.tarotCards;
           this.tarotInterpretations = parsed.tarotInterpretations;
-          this.onSwitchToXR = onSwitchToXR;
           this.audioCues = new SpatialAudioCues();
 
           this.identityIdx = 0;
@@ -1831,10 +1834,11 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           this.voiceEnabled = true;
           this.reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           this.isPulling = false;
+          this.lastCardTitle = '';
           this.lastReadingText = '';
           this.activeAudioSource = null;
 
-          // Three.js lightweight mobile 3D card stage
+          // Lightweight centered Three.js 3D card stage (no 360 environment, no side panels)
           this.renderer = null;
           this.scene = null;
           this.camera = null;
@@ -1844,11 +1848,21 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           this.rafId = 0;
           this.disposed = false;
 
-          // Touch-drag spin & entrance animation state
+          // Touch-drag spin & center-screen entrance rotation state
           this.dragActive = false;
           this.dragStartX = 0;
           this.userYawOffset = 0;
-          this.anim = { active: false, startTime: 0, duration: 2.2, startRotY: -Math.PI * 3, endRotY: Math.PI, startScale: 0.15, endScale: 1.0 };
+          this.anim = {
+            active: false,
+            startTime: 0,
+            duration: 2.6,
+            startZ: -2.2,
+            endZ: 0.0,
+            startRotY: -Math.PI * 3,
+            endRotY: Math.PI,
+            startScale: 0.12,
+            endScale: 1.0
+          };
         }
 
         mount() {
@@ -1859,7 +1873,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
             bgVideo.play().catch(() => {});
           }
           this.initThreeStage();
-          this.bindControls();
+          this.bindExistingMobileMenu();
         }
 
         initThreeStage() {
@@ -1867,12 +1881,12 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           const stage = document.getElementById('mob-stage');
           if (!wrap || !stage) return;
 
-          const width = stage.clientWidth || 360;
-          const height = stage.clientHeight || 280;
+          const width = stage.clientWidth || window.innerWidth;
+          const height = stage.clientHeight || window.innerHeight;
 
           this.scene = new THREE.Scene();
           this.camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 20);
-          this.camera.position.set(0, 0, 3.6);
+          this.camera.position.set(0, 0, 3.9);
 
           this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
           this.renderer.setSize(width, height);
@@ -1881,22 +1895,16 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           wrap.textContent = '';
           wrap.appendChild(this.renderer.domElement);
 
-          // Studio mystical lighting matching desktop/XR
-          this.scene.add(new THREE.HemisphereLight(0xffffff, 0x1a1033, 2.8));
-          const key = new THREE.DirectionalLight(0xffe6aa, 2.4);
+          // Studio lighting matching desktop/XR
+          this.scene.add(new THREE.HemisphereLight(0xffffff, 0x1a1033, 2.9));
+          const key = new THREE.DirectionalLight(0xffe6aa, 2.5);
           key.position.set(2, 4, 3);
           this.scene.add(key);
-          const rim = new THREE.DirectionalLight(0x00f0ff, 1.4);
+          const rim = new THREE.DirectionalLight(0x00f0ff, 1.5);
           rim.position.set(-2.5, 2, -2);
           this.scene.add(rim);
 
-          // Subtle glowing idle ring before first card pull
-          const ringGeo = new THREE.TorusGeometry(0.95, 0.018, 12, 64);
-          const ringMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.42 });
-          this.idleRing = new THREE.Mesh(ringGeo, ringMat);
-          this.scene.add(this.idleRing);
-
-          // Horizontal touch-drag to rotate the 3D tarot card
+          // Horizontal touch-drag to rotate the centered 3D tarot card
           stage.addEventListener('pointerdown', (e) => {
             this.dragActive = true;
             this.dragStartX = e.clientX;
@@ -1912,8 +1920,8 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
 
           this.onResize = () => {
             if (this.disposed || !this.renderer || !this.camera) return;
-            const w = stage.clientWidth || 360;
-            const h = stage.clientHeight || 280;
+            const w = stage.clientWidth || window.innerWidth;
+            const h = stage.clientHeight || window.innerHeight;
             this.camera.aspect = w / h;
             this.camera.updateProjectionMatrix();
             this.renderer.setSize(w, h);
@@ -1925,22 +1933,20 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
             this.rafId = requestAnimationFrame(loop);
             const now = performance.now();
 
-            if (this.idleRing && this.idleRing.visible && !this.reducedMotion) {
-              this.idleRing.rotation.z = now * 0.0005;
-              this.idleRing.rotation.x = Math.sin(now * 0.0012) * 0.25;
-            }
-
             if (this.cardGroup) {
               if (this.anim.active) {
                 const t = Math.min(1, (now - this.anim.startTime) / (this.anim.duration * 1000));
                 const eased = 1 - Math.pow(1 - t, 3);
                 const s = this.anim.startScale + (this.anim.endScale - this.anim.startScale) * eased;
+                const z = this.anim.startZ + (this.anim.endZ - this.anim.startZ) * eased;
                 const ry = this.anim.startRotY + (this.anim.endRotY - this.anim.startRotY) * eased;
+                this.cardGroup.position.set(0, 0.12, z);
                 this.cardGroup.scale.setScalar(s);
                 this.cardGroup.rotation.set(0, ry + this.userYawOffset, Math.PI);
                 if (t >= 1) this.anim.active = false;
               } else {
-                const sway = this.reducedMotion ? 0 : Math.sin(now * 0.0016) * 0.16;
+                const sway = this.reducedMotion ? 0 : Math.sin(now * 0.0015) * 0.14;
+                this.cardGroup.position.set(0, 0.12, 0);
                 this.cardGroup.rotation.set(0, Math.PI + sway + this.userYawOffset, Math.PI);
               }
             }
@@ -1962,33 +1968,36 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           });
         }
 
-        updateProfileSummary() {
-          const sum = document.getElementById('mob-profile-summary');
-          if (sum) {
-            sum.textContent = `${SIGNS[this.signIdx]} · ${MONTHS[this.monthIdx]} ${DAYS[this.dayIdx]}, ${YEARS[this.yearIdx]} · ${IDENTITIES[this.identityIdx]}`;
-          }
-        }
+        bindExistingMobileMenu() {
+          const hud = document.getElementById('companion-hud');
+          if (hud) hud.style.display = 'flex';
 
-        bindControls() {
-          const sId = document.getElementById('mob-sel-identity');
-          const sMo = document.getElementById('mob-sel-month');
-          const sDy = document.getElementById('mob-sel-day');
-          const sYr = document.getElementById('mob-sel-year');
-          const sSg = document.getElementById('mob-sel-sign');
+          const profileBtn = document.getElementById('hud-profile-btn');
+          const profileDrawer = document.getElementById('profile-drawer');
+          const profileClose = document.getElementById('profile-close-btn');
+          const summonBtn = document.getElementById('hud-summon-btn');
+          const motBtn = document.getElementById('hud-motion-btn');
+          const voiceBtn = document.getElementById('hud-voice-btn');
+          const replayBtn = document.getElementById('hud-replay-btn');
+
+          // Populate existing Cosmic Profile drawer with full month names
+          const sId = document.getElementById('sel-identity');
+          const sMo = document.getElementById('sel-month');
+          const sDy = document.getElementById('sel-day');
+          const sYr = document.getElementById('sel-year');
+          const sSg = document.getElementById('sel-sign');
 
           this.populateSelect(sId, IDENTITIES, this.identityIdx);
-          this.populateSelect(sMo, MONTHS, this.monthIdx);
+          this.populateSelect(sMo, FULL_MONTHS, this.monthIdx);
           this.populateSelect(sDy, DAYS, this.dayIdx);
           this.populateSelect(sYr, YEARS, this.yearIdx);
           this.populateSelect(sSg, SIGNS, this.signIdx);
-          this.updateProfileSummary();
 
           const wireSel = (el, setter) => {
             if (!el) return;
             el.addEventListener('change', () => {
               this.audioCues.waterDrop();
               setter(parseInt(el.value, 10) || 0);
-              this.updateProfileSummary();
             });
           };
           wireSel(sId, v => { this.identityIdx = v; });
@@ -1997,70 +2006,88 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           wireSel(sYr, v => { this.yearIdx = v; });
           wireSel(sSg, v => { this.signIdx = v; });
 
-          const profToggle = document.getElementById('mob-profile-toggle');
-          const profFields = document.getElementById('mob-profile-fields');
-          const profLabel = document.getElementById('mob-profile-toggle-label');
-          if (profToggle && profFields) {
-            profToggle.addEventListener('click', () => {
+          const closeProfile = () => {
+            if (profileDrawer) profileDrawer.style.display = 'none';
+            if (profileBtn) profileBtn.setAttribute('aria-pressed', 'false');
+          };
+
+          if (profileBtn && profileDrawer) {
+            profileBtn.addEventListener('click', () => {
               this.audioCues.waterDrop();
-              const isHidden = profFields.classList.toggle('hidden');
-              profToggle.setAttribute('aria-expanded', String(!isHidden));
-              if (profLabel) profLabel.textContent = isHidden ? 'Edit' : 'Done';
+              const isOpen = profileDrawer.style.display === 'block';
+              profileDrawer.style.display = isOpen ? 'none' : 'block';
+              profileBtn.setAttribute('aria-pressed', String(!isOpen));
+            });
+          }
+          if (profileClose) {
+            profileClose.addEventListener('click', () => {
+              this.audioCues.waterDrop();
+              closeProfile();
             });
           }
 
-          const voiceBtn = document.getElementById('mob-voice-btn');
-          if (voiceBtn) {
-            voiceBtn.addEventListener('click', () => {
-              this.audioCues.waterDrop();
-              this.voiceEnabled = !this.voiceEnabled;
-              voiceBtn.textContent = `Voice: ${this.voiceEnabled ? 'ON' : 'OFF'}`;
-              voiceBtn.setAttribute('aria-pressed', String(this.voiceEnabled));
-              if (!this.voiceEnabled) this.stopSpeech();
-            });
-          }
-
-          const motBtn = document.getElementById('mob-motion-btn');
-          if (motBtn) {
-            motBtn.setAttribute('aria-pressed', String(this.reducedMotion));
-            motBtn.textContent = this.reducedMotion ? 'Calm: ON' : 'Calm';
-            motBtn.addEventListener('click', () => {
-              this.audioCues.waterDrop();
-              this.reducedMotion = !this.reducedMotion;
-              motBtn.setAttribute('aria-pressed', String(this.reducedMotion));
-              motBtn.textContent = this.reducedMotion ? 'Calm: ON' : 'Calm';
-            });
-          }
-
-          const xrBtn = document.getElementById('mob-xr-btn');
-          if (xrBtn) {
-            xrBtn.addEventListener('click', () => {
-              this.audioCues.waterDrop();
-              this.dispose();
-              if (typeof this.onSwitchToXR === 'function') this.onSwitchToXR();
-            });
-          }
-
-          const summonBtn = document.getElementById('mob-summon-btn');
           if (summonBtn) {
             summonBtn.addEventListener('click', () => {
+              closeProfile();
               if (!this.isPulling) this.drawCard();
             });
           }
 
-          const replayBtn = document.getElementById('mob-replay-btn');
-          if (replayBtn) {
-            replayBtn.addEventListener('click', () => {
-              if (this.lastReadingText) {
-                this.voiceEnabled = true;
-                if (voiceBtn) {
-                  voiceBtn.textContent = 'Voice: ON';
-                  voiceBtn.setAttribute('aria-pressed', 'true');
-                }
-                this.speakReading(this.lastReadingText);
-              }
+          if (motBtn) {
+            const syncMot = () => {
+              motBtn.textContent = `Motion: ${this.reducedMotion ? 'Calm' : 'Full'}`;
+              motBtn.setAttribute('aria-pressed', String(this.reducedMotion));
+            };
+            syncMot();
+            motBtn.addEventListener('click', () => {
+              this.audioCues.waterDrop();
+              this.reducedMotion = !this.reducedMotion;
+              syncMot();
             });
           }
+
+          if (voiceBtn) {
+            const syncVoice = () => {
+              voiceBtn.textContent = `Voice: ${this.voiceEnabled ? 'ON' : 'OFF'}`;
+              voiceBtn.setAttribute('aria-pressed', String(this.voiceEnabled));
+            };
+            syncVoice();
+            voiceBtn.addEventListener('click', () => {
+              this.audioCues.waterDrop();
+              this.voiceEnabled = !this.voiceEnabled;
+              syncVoice();
+              if (!this.voiceEnabled) this.stopSpeech();
+            });
+          }
+
+          if (replayBtn) {
+            replayBtn.addEventListener('click', () => {
+              if (!this.lastReadingText) return;
+              this.audioCues.waterDrop();
+              this.startCreditsRoll(this.lastCardTitle, this.lastReadingText);
+              if (this.voiceEnabled) this.speakReading(this.lastReadingText);
+            });
+          }
+        }
+
+        startCreditsRoll(title, body) {
+          const track = document.getElementById('mob-credits-track');
+          const titleEl = document.getElementById('mob-card-title');
+          const bodyEl = document.getElementById('mob-card-body');
+          if (!track || !titleEl || !bodyEl) return;
+
+          titleEl.textContent = title;
+          bodyEl.textContent = body;
+
+          // Compute comfortable movie-credits scroll duration based on word count
+          const words = body.split(/\s+/).filter(Boolean).length;
+          const durationSec = Math.max(26, Math.min(54, Math.round(words * 0.28 + 12)));
+          track.style.setProperty('--credits-duration', `${durationSec}s`);
+
+          track.classList.remove('rolling');
+          // Force reflow so the animation restarts cleanly from the bottom of the screen
+          void track.offsetWidth;
+          track.classList.add('rolling');
         }
 
         stopSpeech() {
@@ -2083,7 +2110,7 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
             const raw = gltf.scene;
             raw.rotation.set(Math.PI / 2, 0, 0);
 
-            // Auto-center & frame card cleanly in mobile viewport
+            // Auto-center & frame card cleanly in the center of the mobile screen
             const wrapper = new THREE.Group();
             wrapper.add(raw);
             wrapper.updateMatrixWorld(true);
@@ -2092,19 +2119,37 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
             const size = box.getSize(new THREE.Vector3());
             raw.position.sub(center);
             const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-            raw.scale.multiplyScalar(2.35 / maxDim);
+            raw.scale.multiplyScalar(2.45 / maxDim);
 
             this.cardGroup = new THREE.Group();
             this.cardGroup.add(wrapper);
             this.userYawOffset = 0;
-
-            if (this.idleRing) this.idleRing.visible = false;
             this.scene.add(this.cardGroup);
 
             if (this.reducedMotion) {
-              this.anim = { active: true, startTime: performance.now(), duration: 0.7, startRotY: Math.PI, endRotY: Math.PI, startScale: 0.75, endScale: 1.0 };
+              this.anim = {
+                active: true,
+                startTime: performance.now(),
+                duration: 0.85,
+                startZ: -0.6,
+                endZ: 0.0,
+                startRotY: Math.PI,
+                endRotY: Math.PI,
+                startScale: 0.72,
+                endScale: 1.0
+              };
             } else {
-              this.anim = { active: true, startTime: performance.now(), duration: 2.4, startRotY: -Math.PI * 3, endRotY: Math.PI, startScale: 0.12, endScale: 1.0 };
+              this.anim = {
+                active: true,
+                startTime: performance.now(),
+                duration: 2.6,
+                startZ: -2.2,
+                endZ: 0.0,
+                startRotY: -Math.PI * 3,
+                endRotY: Math.PI,
+                startScale: 0.12,
+                endScale: 1.0
+              };
             }
           } catch (err) {
             console.warn('Mobile GLB card load error:', err);
@@ -2116,34 +2161,32 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           this.stopSpeech();
           this.audioCues.summon();
 
-          const summonBtn = document.getElementById('mob-summon-btn');
-          const titleEl = document.getElementById('mob-card-title');
-          const bodyEl = document.getElementById('mob-card-body');
+          const summonBtn = document.getElementById('hud-summon-btn');
+          const replayBtn = document.getElementById('hud-replay-btn');
           const hintText = document.getElementById('mob-stage-hint-text');
-          const replayBtn = document.getElementById('mob-replay-btn');
+          const track = document.getElementById('mob-credits-track');
 
-          if (summonBtn) { summonBtn.disabled = true; summonBtn.textContent = 'Consulting Stars...'; }
-          if (titleEl) titleEl.textContent = 'Consulting Stars...';
-          if (bodyEl) bodyEl.textContent = 'Summoning your 3D Tarot card from the cosmos...';
+          if (summonBtn) { summonBtn.disabled = true; summonBtn.textContent = 'Summoning...'; }
+          if (hintText) hintText.textContent = 'Consulting the stars...';
+          if (track) track.classList.remove('rolling');
 
           const selected = this.tarotCards[Math.floor(Math.random() * this.tarotCards.length)];
           const cardName = selected.name;
           const baseline = this.tarotInterpretations[cardName] || 'A deep spatial alignment is revealed.';
 
           await this.loadMobileCard(selected.url);
-          if (hintText) hintText.textContent = 'Swipe card left or right to rotate';
+          if (hintText) hintText.textContent = `${cardName} — swipe card to rotate`;
 
           const identity = IDENTITIES[this.identityIdx];
-          const month = MONTHS[this.monthIdx];
+          const fullMonth = FULL_MONTHS[this.monthIdx];
           const day = DAYS[this.dayIdx];
           const year = YEARS[this.yearIdx];
           const sign = SIGNS[this.signIdx];
-          const element = ZODIAC_ELEMENTS[sign] || 'Cosmic';
 
           let reading = '';
           if (GEMINI_PROXY_URL) {
             try {
-              const prompt = `As an astrologer, interpret the Tarot card "${cardName}" with its core meaning: "${baseline}". Infuse the interpretation with astrological terminology and concepts. Make it sound like a personal reading for someone who identifies as ${identity}, with a zodiac sign of ${sign}. Their birthday is ${month} ${day}, ${year}. Keep the entire response under 150 words.`;
+              const prompt = `As an astrologer, interpret the Tarot card "${cardName}" with its core meaning: "${expandReadingText(baseline)}". Infuse the interpretation with astrological terminology and concepts. Make it sound like a personal reading for someone who identifies as ${identity}, with a zodiac sign of ${sign}. Their birthday is ${fullMonth} ${day}, ${year}. Use this birth date to add a specific astrological detail. Keep the entire response under 200 words. Do not use any abbreviations or contractions; write out every month, title, and word in full.`;
               const res = await fetch(GEMINI_PROXY_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -2151,24 +2194,26 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
               });
               if (res.ok) {
                 const json = await res.json();
-                reading = (json.text || json.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+                reading = expandReadingText((json.text || json.candidates?.[0]?.content?.parts?.[0]?.text || '').trim());
               }
             } catch (e) { /* offline fallback below */ }
           }
 
           if (!reading) {
-            reading = `For ${identity} born ${month} ${day}, ${year} under ${sign} (${element} energy), ${cardName} enters your chart as a timely transit. ${baseline} Lean into your ${sign} instincts today—your natal alignment favors deliberate clarity over rushing.`;
+            reading = buildRichAstrologicalReading(cardName, baseline, identity, fullMonth, day, year, sign);
           }
 
+          this.lastCardTitle = cardName;
           this.lastReadingText = reading;
           this.audioCues.reveal();
-          if (titleEl) titleEl.textContent = cardName;
-          if (bodyEl) bodyEl.textContent = reading;
           if (replayBtn) replayBtn.classList.remove('hidden');
 
+          // Start the slow movie-credits text roll over the centered 3D card + spoken narration
+          this.startCreditsRoll(cardName, reading);
           this.speakReading(reading);
+
           this.isPulling = false;
-          if (summonBtn) { summonBtn.disabled = false; summonBtn.textContent = 'Summon Another Card'; }
+          if (summonBtn) { summonBtn.disabled = false; summonBtn.textContent = 'Summon Card'; }
         }
 
         async speakReading(textToSpeak) {
@@ -2312,7 +2357,8 @@ King of Pentacles,"It signifies a strong and influential presence, financial pro
           setTimeout(() => {
             landingContainer.classList.add('hidden');
             if (!forceXR && isMobilePhoneViewport()) {
-              const mobileApp = new DigitalSeerMobile(() => launchFullXR());
+              video.pause();
+              const mobileApp = new DigitalSeerMobile();
               mobileApp.mount();
             } else {
               launchFullXR();
